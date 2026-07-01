@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using net.bekobeko.modelstatsviewer.editor.core;
@@ -40,12 +38,7 @@ namespace net.bekobeko.modelstatsviewer.editor
 
 		private static void InitializeDrawers()
 		{
-			_sectionDrawers = AppDomain.CurrentDomain.GetAssemblies()
-				.SelectMany(s => s.GetTypes())
-				.Where(p => typeof(IModelStatsDrawer).IsAssignableFrom(p) && !p.IsInterface && !p.IsAbstract)
-				.Select(t => (IModelStatsDrawer)Activator.CreateInstance(t))
-				.OrderBy(d => d.Priority)
-				.ToList();
+			_sectionDrawers = PluginDiscovery.FindAndCreate<IModelStatsDrawer>(d => d.Priority);
 		}
 
 		private static void OnSelectionChanged()

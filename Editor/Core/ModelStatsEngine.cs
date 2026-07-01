@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Diagnostics;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -61,14 +59,9 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 		private static void Initialize()
 		{
 			if (_collectors != null) return;
-			var types = AppDomain.CurrentDomain.GetAssemblies()
-				.SelectMany(s => s.GetTypes())
-				.Where(p => !p.IsInterface && !p.IsAbstract);
 
-			_collectors = types.Where(t => typeof(IModelStatCollector).IsAssignableFrom(t))
-				.Select(t => (IModelStatCollector)Activator.CreateInstance(t)).OrderBy(c => c.Priority).ToList();
-			_modifiers = types.Where(t => typeof(IStatModifier).IsAssignableFrom(t))
-				.Select(t => (IStatModifier)Activator.CreateInstance(t)).OrderBy(m => m.Priority).ToList();
+			_collectors = PluginDiscovery.FindAndCreate<IModelStatCollector>(c => c.Priority);
+			_modifiers = PluginDiscovery.FindAndCreate<IStatModifier>(m => m.Priority);
 		}
 
 		public static void Calculate(GameObject root)

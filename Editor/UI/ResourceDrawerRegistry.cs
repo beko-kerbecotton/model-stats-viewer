@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
+using net.bekobeko.modelstatsviewer.editor.core;
 
 namespace net.bekobeko.modelstatsviewer.editor.ui
 {
@@ -21,11 +21,7 @@ namespace net.bekobeko.modelstatsviewer.editor.ui
 
 			_drawers = new Dictionary<Type, IResourceDrawer>();
 
-			var types = AppDomain.CurrentDomain.GetAssemblies()
-				.SelectMany(s => s.GetTypes())
-				.Where(t => typeof(IResourceDrawer).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
-
-			foreach (var type in types)
+			foreach (var type in PluginDiscovery.FindTypes<IResourceDrawer>())
 			{
 				var attr = type.GetCustomAttribute<CustomResourceDrawerAttribute>();
 				if (attr != null)
