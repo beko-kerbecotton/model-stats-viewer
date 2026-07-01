@@ -21,9 +21,9 @@ API情報は `E:/VRChatProjects/AvatarTest` にインストール済みの VRCha
 - `VRCPhysBoneColliderBase.shapeType` (enum: `Sphere`/`Capsule`/`Plane`), `radius`, `height`, `position`, `rotation`, `rootTransform`。
 
 ### 表示方針
-- **配下集計（アバター全体表記と同じ形式）**: 現状の頂点数等と同様に「選択ノード配下のPhysBone数 / アバター全体のPhysBone数」を出す。カウント対象は VRC公式パフォーマンスランクに合わせて次の2種類を分けて出す（`AvatarPerformanceStats.physBone.componentCount` と `physBone.transformCount` に対応）:
-  - PhysBoneコンポーネント数
-  - PhysBoneが実際に影響するTransform数（`rootTransform`からチェーンを辿った本数の合計。`ignoreTransforms`で除外された分は数えない）— コンポーネント数だけだと「1個のPhysBoneで100本のボーンを揺らしている」ケースを見逃すため、こちらが実質的な負荷指標として重要。
+- **配下集計（アバター全体表記と同じ形式）**: 現状の頂点数等と同様に「選択ノード配下のPhysBone数 / アバター全体のPhysBone数」を出す。カウント対象は VRC公式パフォーマンスランクに合わせて次の2種類を**両方**出す（`AvatarPerformanceStats.physBone.componentCount` と `physBone.transformCount` に対応）:
+  - **PhysBoneコンポーネント数**（`componentCount`）— これが実際にVRC公式のPerformance Rank判定で使われる数値。1つのPhysBoneコンポーネントが何本ボーンを揺らしていても「1」としてカウントされる仕様のため、Rank表示（#1のバッジ機能）はこちらを使う。
+  - PhysBoneが実際に影響するTransform数（`transformCount`。`rootTransform`からチェーンを辿った本数の合計、`ignoreTransforms`で除外された分は数えない）— Rank判定には直接使われないが「1個のPhysBoneで100本のボーンを揺らしている」という実質負荷を把握するための補助指標として両方出す。
   - PhysBoneColliderコンポーネント数
 - **反応するColliderへジャンプする機能**: PhysBoneの詳細を開いたときに `colliders` リストの各要素を `EditorGUILayout.ObjectField` で並べる（Material一覧と同じ見た目）。ObjectFieldは標準でクリック→Hierarchyでハイライト/選択が効くため、追加のPing処理を書かなくても「見て飛ぶ」要件は満たせる。
   - さらに、そのCollider(のGameObject)にRendererが付いている場合は、既存の `ModelStatsEngine.GetCurrentStats(colliderGameObject)` から `SharedMaterials`/`SharedTextures` を取得して、`MaterialItemDrawer`/`TextureItemDrawer` を**再利用**して小さく展開表示する（＝「マテリアルから参照テクスチャが見えるように」を、既存Drawerの使い回しで実現する）。同一アバター内であれば `RootCache.NodeMap` に全ノードの統計が入っているのでこのルックアップはそのまま動く。
@@ -52,8 +52,14 @@ VRChatのExpression Parametersは **256bit** の予算制で、`bool`=1bit、`in
 - **`#if HAS_MODULAR_AVATAR` の中でのみ有効化**し、MA未導入環境では「手打ちの `VRCExpressionParameters` のみ集計」にフォールバックする（現状の `ModularAvatarCollector` と同じ構え方: `Editor/Addons/ModularAvatar/` に追加）。
 
 ### 表示方針
-- アバタールートのみで意味を持つ集計なので、`MainStatsDrawer` 的な「アバター全体サマリー」セクションに1行足す形が自然（頂点数等と違い、配下ノードごとに分解しても意味が薄い＝Expression Parameterはアバター単位の予算のため）。
-- 表示例: `パラメータ: 18個 / 132bit (256bit中)` + 内訳（手動 / MA由来 / lilycalInventory由来などソース別バッジ、Material一覧の「MA」「Anim」バッジと同じ仕組みを流用）。
+- アバタールートのみで意味を持つ集計なので、`MainStatsDrawer` 的な「アバター全体サマリー」セクションに合計値（`パラメータ: 18個 / 132bit (256bit中)`）を1行出す。
+- **個別パラメータも一覧表示する**（ユーザー要望）: Material/Texture一覧と同じ「折りたたみセクション＋アイテムDrawer」パターンで、パラメータごとに `名前 / 型 / bitコスト / 提供元（手動・MA・lilycalInventory等のバッジ）` を並べる。「このギミックが100bitも食っている」に気づけることが目的なので、bitコストの大きい順にソートしておくと実用的。
+
+---
+
+## 補足: PhysBone/Contact/Constraintの動的検出範囲について（reflection/animation解析）
+- 理想は「特定のフレームでしかアクティブにならないPhysBone/Particle等」もAnimationのオブジェクト参照/Enabledカーブまで解析して拾うことだが、これは`AnimationCollector`の対象を大幅に広げる重い処理になる。
+- 指示のとおり、**まずは静的な構成（シーン上に存在するコンポーネントそのもの）のカウントのみを実装**し、Animationカーブ経由での有効/無効解析は将来的な拡張候補として保留する（実装しない場合も明確にコメントで残す）。
 
 ---
 
@@ -126,10 +132,28 @@ VRChat公式SDK (`SDKPerformanceDisplay.cs` / `AvatarPerformanceStats`) で実�
 
 ---
 
+## 19. アセットヘルスチェック（警告表示）
+[10_feature_suggestions.md](10_feature_suggestions.md) の指摘を踏まえた警告項目。既存の `TextureItemDrawer`/`MeshCollector` が対象アセットに既にアクセスしているので、そこに警告バッジを追加する形で実装する。
+
+- **メッシュ Read/Write が無効** → 警告。NDMF/Avatar Optimizer等の非破壊改変ツールはビルド時にメッシュを読み書きするため、**編集中はRead/Write有効を推奨**（旧来の「R/Wはメモリを食うからOFF推奨」という単純な話ではなく、非破壊ワークフロー前提だと逆にONが正しい。最終ビルド後にAAO等が自動でOFFへ落とすので手動での事前OFFは不要かつ有害）。`Mesh.isReadable == false` を検出したら警告。
+- **テクスチャ Read/Write が無効** → 同様の理由（TexTransTool等のテクスチャ合成系ツールがビルド時にCPU側読み込みを必要とする）で警告。`TextureImporter.isReadable == false` を検出。
+- **Mipmap Streamingが無効** → 警告。VRAM使用量最適化の観点で有効化が推奨されるため、`TextureImporter.mipmapEnabled && !streamingMipmaps` のようなケースで警告。
+- **BlendShape Normals が「Calculate」になっている** → 警告。表情等のBlendShapeで法線再計算(Calculate)を使うと、ビルド時間増加や意図しないシェーディング崩れの原因になりやすい。`ModelImporter.importNormals`ではなく`ModelImporter`のBlendShape法線モード（`ModelImporter.normalCalculationMode`相当、詳細はインポーター設定要確認）をチェックし、Calculateなら警告。
+
+いずれも「警告があるかどうか」を`NodeStats`の配下集計に載せ（EditorOnly伝播と同様の仕組みでも、単純に`HashSet<Object>`に問題アセットを集めるだけでも良い）、Material/Texture一覧の項目に警告アイコンを添える形で表示する。
+
+## 20. NDMFビルド差分パネルへのPerformance Rank表示
+[10_feature_suggestions.md](10_feature_suggestions.md) #1（VRC公式パフォーマンスランクのバッジ表示）は、**`BuildDiffDrawer`（NDMFビルド前後比較パネル）内に統合する**のが最も筋が良い。理由:
+- VRChatの実際のPerformance Rank判定は、NDMF/AAO等による最終ビルド後の状態に対して行われるものなので、「NDMFビルド後の統計＝事実上のPerformance Rank測定用データ」として扱える。
+- 現状 `NdmfBuildHelper.ExecuteBuildAndCompare` は Pre/Post の Vertices/Triangles/Vram/MaterialCount/TextureCount しか比較していない（[Editor/Core/BuildDiffData.cs](Editor/Core/BuildDiffData.cs)）。ここに本タスクで追加する全カテゴリ（PhysBone/Contact/Constraint/その他カウント）のPre/Post値を足し、それぞれに公式ランクの色バッジを付ける。
+- 通常のインスペクタ表示（ビルド前・編集中）側にも参考値としてランクを出しても良いが、「非破壊改変ツールが未適用の状態のランクは実際とズレる」ことをヘルプテキストで明示すること。
+
 ## 実装順序の提案
 1. `08_refactor_review.md` #1（キャッシュのInstanceID化）を先に直す — PhysBone/Constraintのジャンプ機能でノード間参照が増えるため、キャッシュバグを先に潰しておいた方が安全。
 2. #18（その他カウント）→ 最もシンプルで既存パターンの練習になる。
-3. #14 PhysBone → ジャンプ機能を含むUIパターンを確立。
-4. #17 Contacts → タグ逆引きの仕組みを追加。
-5. #16 Constraint → 祖先伝播ロジックを追加。
-6. #15 Animationパラメータ → MA param-introspection APIの事前確認が必要なため最後。
+3. #19（アセットヘルスチェック）→ 既存Collectorへの追記で済み、独立性が高い。
+4. #14 PhysBone → ジャンプ機能を含むUIパターンを確立。
+5. #17 Contacts → タグ逆引きの仕組みを追加。
+6. #16 Constraint → 祖先伝播ロジックを追加。
+7. #20（NDMFパネルへのPerformance Rankバッジ統合）→ #14/#16/#17/#18のPre/Post値が揃ってから。
+8. #15 Animationパラメータ → MA param-introspection APIの事前確認が必要なため最後。
