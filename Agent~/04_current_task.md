@@ -19,15 +19,15 @@
 | 11 | ローカライゼーション多言語対応 | 2026-06-19 |
 | 12 | NDMF連携 - ビルド前後の統計比較 | 2026-06-20 |
 | 13 | `.gitignore`の`*.meta`除外を修正し、`.meta`ファイルを全てコミットする（[06_code_review.md](06_code_review.md) #1） | 2026-07-02 |
+| 15 | `ModelStatsEngine`のキャッシュ命中判定を`root.name`比較から`GetInstanceID()`比較に修正（[06_code_review.md](06_code_review.md) #2） | 2026-07-02 |
+| 16 | その他 VRChat Performance Rank 項目のカウント表示（Light/Particle/Cloth等。詳細: [09_feature_spec_dynamics.md](09_feature_spec_dynamics.md) #18） | 2026-07-02 |
+| 17 | アセットヘルスチェック警告（Mesh/Texture R/W無効、Mipmap Streaming無効、BlendShape Normals=Calculate。詳細: [09_feature_spec_dynamics.md](09_feature_spec_dynamics.md) #19） | 2026-07-02 |
 
 ### 📅 未着手
 
 | # | タスク | 優先度 |
 |---|--------|--------|
 | 14 | Dirtyチェック | 低 |
-| 15 | `ModelStatsEngine`のキャッシュ命中判定を`root.name`比較から`GetInstanceID()`比較に修正（[06_code_review.md](06_code_review.md) #2） | 高 |
-| 16 | その他 VRChat Performance Rank 項目のカウント表示（Light/Particle/Cloth等。詳細: [09_feature_spec_dynamics.md](09_feature_spec_dynamics.md) #18） | 高 |
-| 17 | アセットヘルスチェック警告（Mesh/Texture R/W無効、Mipmap Streaming無効、BlendShape Normals=Calculate。詳細: [09_feature_spec_dynamics.md](09_feature_spec_dynamics.md) #19） | 高 |
 | 18 | PhysBone / PhysBoneColliderの表示（コンポーネント数・影響Transform数の両方、参照Colliderへのジャンプ表示。詳細: [09_feature_spec_dynamics.md](09_feature_spec_dynamics.md) #14） | 中 |
 | 19 | Contactsの表示（Sender/Receiverのタグ、同一アバター内の反応候補一覧。詳細: [09_feature_spec_dynamics.md](09_feature_spec_dynamics.md) #17） | 中 |
 | 20 | Constraintの表示（自身のSources表示＋祖先方向のConstraint検知警告。詳細: [09_feature_spec_dynamics.md](09_feature_spec_dynamics.md) #16） | 中 |
