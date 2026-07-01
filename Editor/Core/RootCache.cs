@@ -14,9 +14,14 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 		public long Version;
 
 		/// <summary>
-		/// ルートオブジェクトのタグ。タグ変更による再計算判定用
+		/// ルートオブジェクトの表示用名称（デバッグ表示のみに使用。キャッシュ命中判定には使わない）
 		/// </summary>
 		public string RootTag;
+
+		/// <summary>
+		/// キャッシュ計算対象だったルートオブジェクトのInstanceID。キャッシュ命中判定に使用する
+		/// </summary>
+		public int RootInstanceId;
 
 		/// <summary>
 		/// GameObjectのInstanceIDをキーとした、各ノードの統計データ

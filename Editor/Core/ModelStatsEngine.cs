@@ -84,6 +84,7 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 			var cache = new RootCache
 			{
 				RootTag = root.name,
+				RootInstanceId = root.GetInstanceID(),
 				Version = ++_globalVersion,
 			};
 
@@ -108,8 +109,9 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 				_cache = null;
 				return;
 			}
-			// キャッシュヒット条件: キャッシュが存在し、ルートの名前が一致すること
-			if (_cache != null && _cache.RootTag == root.name)
+			// キャッシュヒット条件: キャッシュが存在し、ルートのInstanceIDが一致すること
+			// (名前の一致で判定すると、別々のアバターが偶然同名の場合に誤って古いキャッシュを使い回してしまう)
+			if (_cache != null && _cache.RootInstanceId == root.GetInstanceID())
 			{
 				return;
 			}
