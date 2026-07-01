@@ -1,0 +1,20 @@
+{
+	"items": [
+		{
+			"key": "Param.Title",
+			"value": "Parameters: {0} / {1} bit (of {2} bit)"
+		},
+		{
+			"key": "Param.OverBudget",
+			"value": "Total parameter bit usage exceeds the 256-bit VRChat budget."
+		},
+		{
+			"key": "Param.AnimatorOnly",
+			"value": "Animator only"
+		},
+		{
+			"key": "Param.Hidden",
+			"value": "hidden"
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"items": [
+		{
+			"key": "Param.Title",
+			"value": "パラメータ: {0}個 / {1}bit（{2}bit中）"
+		},
+		{
+			"key": "Param.OverBudget",
+			"value": "パラメータのbit使用量がVRChatの256bit予算を超えています。"
+		},
+		{
+			"key": "Param.AnimatorOnly",
+			"value": "Animator専用"
+		},
+		{
+			"key": "Param.Hidden",
+			"value": "非表示"
+		}
+	]
+}
