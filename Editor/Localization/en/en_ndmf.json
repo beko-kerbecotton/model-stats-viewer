@@ -43,6 +43,10 @@
 		{
 			"key": "NDMF.RankShowAll",
 			"value": "Show all categories (including Excellent)"
+		},
+		{
+			"key": "NDMF.Dirty",
+			"value": "The avatar's structure has changed since this build. The diff/rank below may be stale - consider rebuilding."
 		}
 	]
 }

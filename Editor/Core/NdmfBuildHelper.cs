@@ -59,6 +59,7 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 					var diff = new BuildDiffData
 					{
 						hasData = true,
+						buildFingerprint = DirtyCheckUtility.ComputeFingerprint(avatarRoot),
 						preBuildVertices = preVertices,
 						preBuildTriangles = preTriangles,
 						preBuildVram = preVram,

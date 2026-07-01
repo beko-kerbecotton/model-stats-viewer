@@ -40,6 +40,11 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.ndmf
 					var diff = ModelStatsEngine.GetBuildDiff(diffRoot);
 					if (diff != null && diff.hasData)
 					{
+						if (DirtyCheckUtility.ComputeFingerprint(diffRoot) != diff.buildFingerprint)
+						{
+							EditorGUILayout.HelpBox(Localization.Get("NDMF.Dirty"), MessageType.Warning);
+						}
+
 						if (diff.hasChanges)
 						{
 							EditorGUILayout.LabelField(Localization.Get("NDMF.BuildDiff"), EditorStyles.boldLabel);

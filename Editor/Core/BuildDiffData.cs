@@ -11,6 +11,9 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 	{
 		public bool hasData;
 
+		/// <summary>ビルド実行時点でのアバター構成の指紋。現在の指紋と異なる場合、構成が変わった(Dirty)と判断できる</summary>
+		public string buildFingerprint;
+
 		/// <summary>VRChat公式のPerformance Rank判定結果（ビルド前後・PC/Quest別）。未計算の場合はnull</summary>
 		public AvatarPerformanceStats preBuildPerfStatsPC;
 		public AvatarPerformanceStats postBuildPerfStatsPC;
