@@ -1,0 +1,24 @@
+{
+	"items": [
+		{
+			"key": "Health.Title",
+			"value": "Asset Health Warnings"
+		},
+		{
+			"key": "Health.MeshReadWrite",
+			"value": "Mesh Read/Write Disabled (Enable recommended for non-destructive tools)"
+		},
+		{
+			"key": "Health.TextureReadWrite",
+			"value": "Texture Read/Write Disabled (Enable recommended for non-destructive tools)"
+		},
+		{
+			"key": "Health.MipmapStreaming",
+			"value": "Mipmap Streaming Disabled (Enable recommended to save VRAM)"
+		},
+		{
+			"key": "Health.BlendShapeNormals",
+			"value": "BlendShape Normals set to Calculate (may increase build time / cause shading issues)"
+		}
+	]
+}

@@ -1,0 +1,24 @@
+{
+	"items": [
+		{
+			"key": "Health.Title",
+			"value": "アセットヘルス警告"
+		},
+		{
+			"key": "Health.MeshReadWrite",
+			"value": "Mesh Read/Write が無効（非破壊改変ツールのため有効を推奨）"
+		},
+		{
+			"key": "Health.TextureReadWrite",
+			"value": "Texture Read/Write が無効（非破壊改変ツールのため有効を推奨）"
+		},
+		{
+			"key": "Health.MipmapStreaming",
+			"value": "Mipmap Streamingが無効（VRAM節約のため有効を推奨）"
+		},
+		{
+			"key": "Health.BlendShapeNormals",
+			"value": "BlendShape NormalsがCalculate（ビルド時間増加・シェーディング崩れの原因になりやすい）"
+		}
+	]
+}
