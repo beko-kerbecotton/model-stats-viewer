@@ -17,6 +17,3 @@
 # vscode
 .vscode/
 .vscode-workspace~
-
-# Unity
-*.meta
