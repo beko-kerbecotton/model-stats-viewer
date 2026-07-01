@@ -77,6 +77,13 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 					diff.materialCountDelta = diff.postBuildMaterialCount - diff.preBuildMaterialCount;
 					diff.textureCountDelta = diff.postBuildTextureCount - diff.preBuildTextureCount;
 
+					// VRChat公式のPerformance Rank判定も、ビルド前後それぞれ・PC/Quest両基準で計算しておく
+					// (processedAvatarはfinally句で破棄されるため、ここで先に計算を済ませる)
+					diff.preBuildPerfStatsPC = PerformanceRankUtility.Calculate(avatarRoot, false);
+					diff.preBuildPerfStatsQuest = PerformanceRankUtility.Calculate(avatarRoot, true);
+					diff.postBuildPerfStatsPC = PerformanceRankUtility.Calculate(processedAvatar, false);
+					diff.postBuildPerfStatsQuest = PerformanceRankUtility.Calculate(processedAvatar, true);
+
 					Debug.Log($"[ModelStats][NDMF] Diff: V{diff.verticesDelta:+#;-#;0}, T{diff.trianglesDelta:+#;-#;0}, hasChanges={diff.hasChanges}");
 
 					// 5. 差分をModelStatsEngineに保存

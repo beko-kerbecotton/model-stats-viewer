@@ -15,6 +15,34 @@
 		{
 			"key": "NDMF.NoChanges",
 			"value": "No changes detected after build."
+		},
+		{
+			"key": "NDMF.DiffVertices",
+			"value": "Vertices: {0:N0} → {1:N0} ({2})"
+		},
+		{
+			"key": "NDMF.DiffTriangles",
+			"value": "Triangles: {0:N0} → {1:N0} ({2})"
+		},
+		{
+			"key": "NDMF.DiffVram",
+			"value": "VRAM: {0} → {1} ({2})"
+		},
+		{
+			"key": "NDMF.DiffMaterials",
+			"value": "Materials: {0} → {1} ({2})"
+		},
+		{
+			"key": "NDMF.DiffTextures",
+			"value": "Textures: {0} → {1} ({2})"
+		},
+		{
+			"key": "NDMF.RankTitle",
+			"value": "Official Performance Rank (Pre → Post)"
+		},
+		{
+			"key": "NDMF.RankShowAll",
+			"value": "Show all categories (including Excellent)"
 		}
 	]
 }

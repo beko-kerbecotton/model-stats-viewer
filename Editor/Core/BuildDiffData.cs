@@ -1,4 +1,5 @@
 using System;
+using VRC.SDKBase.Validation.Performance.Stats;
 
 namespace net.bekobeko.modelstatsviewer.editor.core
 {
@@ -9,6 +10,12 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 	public class BuildDiffData
 	{
 		public bool hasData;
+
+		/// <summary>VRChat公式のPerformance Rank判定結果（ビルド前後・PC/Quest別）。未計算の場合はnull</summary>
+		public AvatarPerformanceStats preBuildPerfStatsPC;
+		public AvatarPerformanceStats postBuildPerfStatsPC;
+		public AvatarPerformanceStats preBuildPerfStatsQuest;
+		public AvatarPerformanceStats postBuildPerfStatsQuest;
 
 		public int preBuildNodeCount;
 		public int preBuildVertices;

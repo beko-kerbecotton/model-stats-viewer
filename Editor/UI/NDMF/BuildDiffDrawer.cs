@@ -1,6 +1,8 @@
 using System;
 using UnityEditor;
 using UnityEngine;
+using VRC.SDKBase.Validation.Performance;
+using VRC.SDKBase.Validation.Performance.Stats;
 using net.bekobeko.modelstatsviewer.editor.core;
 using net.bekobeko.modelstatsviewer.editor.localization;
 
@@ -11,6 +13,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.ndmf
 		public int Priority => 1000;
 
 		private const string BuildFoldKey = "net.bekobeko.modelstats.buildfolded";
+		private const string PlatformKey = "net.bekobeko.modelstats.rankplatform";
+		private const string ShowAllKey = "net.bekobeko.modelstats.rankshowall";
 
 		public void OnGUI(GameObject target, NodeStats currentStats, NodeStats rootStats)
 		{
@@ -49,6 +53,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.ndmf
 						{
 							EditorGUILayout.HelpBox(Localization.Get("NDMF.NoChanges"), MessageType.Info);
 						}
+
+						DrawPerformanceRank(diff);
 					}
 				}
 			}
@@ -68,5 +74,77 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.ndmf
 			string prefix = bytes > 0 ? "+" : "-";
 			return $"{prefix}{ModelStatsUtility.FormatBytes(Math.Abs(bytes))}";
 		}
+
+#if HAS_NDMF
+		private void DrawPerformanceRank(BuildDiffData diff)
+		{
+			if (diff.preBuildPerfStatsPC == null || diff.postBuildPerfStatsPC == null) return;
+
+			EditorGUILayout.Space();
+			bool isMobile = EditorPrefs.GetBool(PlatformKey, false);
+			bool showAll = EditorPrefs.GetBool(ShowAllKey, false);
+
+			using (new EditorGUILayout.HorizontalScope())
+			{
+				EditorGUILayout.LabelField(Localization.Get("NDMF.RankTitle"), EditorStyles.boldLabel);
+				GUILayout.FlexibleSpace();
+				string[] options = { "PC", "Quest" };
+				int idx = isMobile ? 1 : 0;
+				int newIdx = EditorGUILayout.Popup(idx, options, GUILayout.Width(70));
+				if (newIdx != idx) EditorPrefs.SetBool(PlatformKey, newIdx == 1);
+			}
+
+			bool nextShowAll = EditorGUILayout.ToggleLeft(Localization.Get("NDMF.RankShowAll"), showAll, EditorStyles.miniLabel);
+			if (nextShowAll != showAll) EditorPrefs.SetBool(ShowAllKey, nextShowAll);
+
+			var pre = isMobile ? diff.preBuildPerfStatsQuest : diff.preBuildPerfStatsPC;
+			var post = isMobile ? diff.postBuildPerfStatsQuest : diff.postBuildPerfStatsPC;
+			if (pre == null || post == null) return;
+
+			DrawRankLine(AvatarPerformanceCategory.Overall, pre, post, true);
+			foreach (AvatarPerformanceCategory category in Enum.GetValues(typeof(AvatarPerformanceCategory)))
+			{
+				if (category == AvatarPerformanceCategory.Overall) continue;
+
+				var preRating = pre.GetPerformanceRatingForCategory(category);
+				var postRating = post.GetPerformanceRatingForCategory(category);
+				bool isExcellentBoth = preRating == PerformanceRating.Excellent && postRating == PerformanceRating.Excellent;
+				if (!showAll && isExcellentBoth) continue;
+
+				DrawRankLine(category, pre, post, false);
+			}
+		}
+
+		private void DrawRankLine(AvatarPerformanceCategory category, AvatarPerformanceStats pre, AvatarPerformanceStats post, bool bold)
+		{
+			var preRating = pre.GetPerformanceRatingForCategory(category);
+			var postRating = post.GetPerformanceRatingForCategory(category);
+
+			using (new EditorGUILayout.HorizontalScope())
+			{
+				EditorGUILayout.LabelField(category.ToString(), bold ? EditorStyles.boldLabel : EditorStyles.label, GUILayout.Width(170));
+				DrawRatingBadge(preRating);
+				GUILayout.Label("→", GUILayout.Width(16));
+				DrawRatingBadge(postRating);
+			}
+		}
+
+		private void DrawRatingBadge(PerformanceRating rating)
+		{
+			var style = new GUIStyle(EditorStyles.miniLabel)
+			{
+				fontStyle = FontStyle.Bold,
+				normal = { textColor = Color.white },
+				alignment = TextAnchor.MiddleCenter
+			};
+
+			var content = new GUIContent(AvatarPerformanceStats.GetPerformanceRatingDisplayName(rating));
+			var size = style.CalcSize(content);
+			Rect rect = GUILayoutUtility.GetRect(size.x + 8, 18, GUILayout.Width(size.x + 8));
+
+			EditorGUI.DrawRect(rect, PerformanceRankUtility.GetRatingColor(rating));
+			GUI.Label(rect, content, style);
+		}
+#endif
 	}
 }
