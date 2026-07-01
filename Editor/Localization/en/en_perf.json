@@ -1,0 +1,76 @@
+{
+	"items": [
+		{
+			"key": "Perf.Title",
+			"value": "Other Performance Stats"
+		},
+		{
+			"key": "Perf.SkinnedMesh",
+			"value": "Skinned Mesh Renderers"
+		},
+		{
+			"key": "Perf.Mesh",
+			"value": "Mesh Renderers"
+		},
+		{
+			"key": "Perf.Bone",
+			"value": "Bones"
+		},
+		{
+			"key": "Perf.Animator",
+			"value": "Animators"
+		},
+		{
+			"key": "Perf.Light",
+			"value": "Lights"
+		},
+		{
+			"key": "Perf.ParticleSystem",
+			"value": "Particle Systems"
+		},
+		{
+			"key": "Perf.ParticleMaxTotal",
+			"value": "Particle Max Total Count"
+		},
+		{
+			"key": "Perf.ParticleMaxMeshPoly",
+			"value": "Particle Max Mesh Polygons"
+		},
+		{
+			"key": "Perf.ParticleTrails",
+			"value": "Particle Trails Used"
+		},
+		{
+			"key": "Perf.ParticleCollision",
+			"value": "Particle Collision Used"
+		},
+		{
+			"key": "Perf.TrailRenderer",
+			"value": "Trail Renderers"
+		},
+		{
+			"key": "Perf.LineRenderer",
+			"value": "Line Renderers"
+		},
+		{
+			"key": "Perf.Cloth",
+			"value": "Cloths"
+		},
+		{
+			"key": "Perf.ClothMaxVertices",
+			"value": "Cloth Max Vertices"
+		},
+		{
+			"key": "Perf.PhysicsCollider",
+			"value": "Physics Colliders"
+		},
+		{
+			"key": "Perf.Rigidbody",
+			"value": "Rigidbodies"
+		},
+		{
+			"key": "Perf.AudioSource",
+			"value": "Audio Sources"
+		}
+	]
+}

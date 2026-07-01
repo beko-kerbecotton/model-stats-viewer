@@ -1,0 +1,76 @@
+{
+	"items": [
+		{
+			"key": "Perf.Title",
+			"value": "その他のパフォーマンス統計"
+		},
+		{
+			"key": "Perf.SkinnedMesh",
+			"value": "Skinned Mesh Renderer数"
+		},
+		{
+			"key": "Perf.Mesh",
+			"value": "Mesh Renderer数"
+		},
+		{
+			"key": "Perf.Bone",
+			"value": "ボーン数"
+		},
+		{
+			"key": "Perf.Animator",
+			"value": "Animator数"
+		},
+		{
+			"key": "Perf.Light",
+			"value": "Light数"
+		},
+		{
+			"key": "Perf.ParticleSystem",
+			"value": "ParticleSystem数"
+		},
+		{
+			"key": "Perf.ParticleMaxTotal",
+			"value": "Particle最大同時発生数"
+		},
+		{
+			"key": "Perf.ParticleMaxMeshPoly",
+			"value": "Particle最大メッシュポリゴン数"
+		},
+		{
+			"key": "Perf.ParticleTrails",
+			"value": "Particle Trails使用"
+		},
+		{
+			"key": "Perf.ParticleCollision",
+			"value": "Particle Collision使用"
+		},
+		{
+			"key": "Perf.TrailRenderer",
+			"value": "TrailRenderer数"
+		},
+		{
+			"key": "Perf.LineRenderer",
+			"value": "LineRenderer数"
+		},
+		{
+			"key": "Perf.Cloth",
+			"value": "Cloth数"
+		},
+		{
+			"key": "Perf.ClothMaxVertices",
+			"value": "Cloth最大頂点数"
+		},
+		{
+			"key": "Perf.PhysicsCollider",
+			"value": "Physics Collider数"
+		},
+		{
+			"key": "Perf.Rigidbody",
+			"value": "Rigidbody数"
+		},
+		{
+			"key": "Perf.AudioSource",
+			"value": "AudioSource数"
+		}
+	]
+}
