@@ -1,0 +1,12 @@
+{
+	"items": [
+		{
+			"key": "Size.Download",
+			"value": "ダウンロードサイズ"
+		},
+		{
+			"key": "Size.Uncompressed",
+			"value": "非圧縮サイズ"
+		}
+	]
+}
