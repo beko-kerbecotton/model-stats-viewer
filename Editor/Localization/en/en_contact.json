@@ -1,0 +1,32 @@
+{
+	"items": [
+		{
+			"key": "Contact.Title",
+			"value": "Contacts"
+		},
+		{
+			"key": "Contact.SenderCount",
+			"value": "Contact Senders"
+		},
+		{
+			"key": "Contact.ReceiverCount",
+			"value": "Contact Receivers"
+		},
+		{
+			"key": "Contact.Parameter",
+			"value": "Parameter"
+		},
+		{
+			"key": "Contact.Tags",
+			"value": "Collision Tags"
+		},
+		{
+			"key": "Contact.Candidates",
+			"value": "Reacting Senders (same avatar)"
+		},
+		{
+			"key": "Contact.WorldGimmickNote",
+			"value": "Matching against world-side gimmicks cannot be detected statically; only same-avatar candidates are shown above."
+		}
+	]
+}

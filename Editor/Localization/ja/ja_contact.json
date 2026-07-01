@@ -1,0 +1,32 @@
+{
+	"items": [
+		{
+			"key": "Contact.Title",
+			"value": "Contact"
+		},
+		{
+			"key": "Contact.SenderCount",
+			"value": "Contact Sender数"
+		},
+		{
+			"key": "Contact.ReceiverCount",
+			"value": "Contact Receiver数"
+		},
+		{
+			"key": "Contact.Parameter",
+			"value": "パラメータ"
+		},
+		{
+			"key": "Contact.Tags",
+			"value": "Collision Tags"
+		},
+		{
+			"key": "Contact.Candidates",
+			"value": "反応候補（同一アバター内）"
+		},
+		{
+			"key": "Contact.WorldGimmickNote",
+			"value": "ワールド側ギミックとのマッチングは静的解析では検出できません。上記は同一アバター内の候補のみです。"
+		}
+	]
+}
