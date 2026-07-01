@@ -1,0 +1,16 @@
+{
+	"items": [
+		{
+			"key": "Constraint.Title",
+			"value": "Constraint"
+		},
+		{
+			"key": "Constraint.NoSources",
+			"value": "（Source未設定）"
+		},
+		{
+			"key": "Constraint.AncestorWarning",
+			"value": "祖先にConstraintが付いています。その対象に追従して位置・回転が変わるため、配下オブジェクトを手動で位置合わせしても実際のビルド結果と一致しない可能性があります。"
+		}
+	]
+}

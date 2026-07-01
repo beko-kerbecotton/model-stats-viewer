@@ -1,0 +1,16 @@
+{
+	"items": [
+		{
+			"key": "Constraint.Title",
+			"value": "Constraints"
+		},
+		{
+			"key": "Constraint.NoSources",
+			"value": "(No sources assigned)"
+		},
+		{
+			"key": "Constraint.AncestorWarning",
+			"value": "An ancestor of this object has a Constraint. Its position/rotation follows the constraint target, so manually adjusting children here may not match the actual built result."
+		}
+	]
+}
