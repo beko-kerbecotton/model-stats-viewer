@@ -21,7 +21,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.performance
 			var data = currentStats.GetAddonData<AssetHealthAddonData>();
 
 			int totalIssues = data.ReadWriteDisabledMeshes.Count + data.ReadWriteDisabledTextures.Count
-				+ data.MipmapStreamingDisabledTextures.Count + data.BlendShapeNormalsCalculateMeshes.Count;
+				+ data.MipmapStreamingDisabledTextures.Count + data.BlendShapeNormalsCalculateMeshes.Count
+				+ data.ObjectsWithMissingScripts.Count + data.RenderersWithMissingMaterialSlots.Count;
 			if (totalIssues == 0) return;
 
 			bool isFolded = EditorPrefs.GetBool(FoldKey, true);
@@ -38,6 +39,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.performance
 				DrawGroup(Localization.Get("Health.TextureReadWrite"), data.ReadWriteDisabledTextures);
 				DrawGroup(Localization.Get("Health.MipmapStreaming"), data.MipmapStreamingDisabledTextures);
 				DrawGroup(Localization.Get("Health.BlendShapeNormals"), data.BlendShapeNormalsCalculateMeshes);
+				DrawGroup(Localization.Get("Health.MissingScript"), data.ObjectsWithMissingScripts);
+				DrawGroup(Localization.Get("Health.MissingMaterialSlot"), data.RenderersWithMissingMaterialSlots);
 			}
 		}
 

@@ -19,6 +19,14 @@
 		{
 			"key": "Health.BlendShapeNormals",
 			"value": "BlendShape Normals set to Calculate (may increase build time / cause shading issues)"
+		},
+		{
+			"key": "Health.MissingScript",
+			"value": "Missing Script (deleted script reference)"
+		},
+		{
+			"key": "Health.MissingMaterialSlot",
+			"value": "Renderer has an empty material slot"
 		}
 	]
 }

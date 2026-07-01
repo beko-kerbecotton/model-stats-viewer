@@ -19,6 +19,14 @@
 		{
 			"key": "Health.BlendShapeNormals",
 			"value": "BlendShape NormalsがCalculate（ビルド時間増加・シェーディング崩れの原因になりやすい）"
+		},
+		{
+			"key": "Health.MissingScript",
+			"value": "Missing Script（削除されたスクリプトへの空参照）"
+		},
+		{
+			"key": "Health.MissingMaterialSlot",
+			"value": "Rendererのマテリアルスロットが未設定"
 		}
 	]
 }

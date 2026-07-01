@@ -21,6 +21,12 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 		/// <summary>BlendShape Normalsが"Calculate"になっているメッシュ（ビルド時間増加・シェーディング崩れの原因になりやすい）</summary>
 		public readonly HashSet<Mesh> BlendShapeNormalsCalculateMeshes = new HashSet<Mesh>();
 
+		/// <summary>Missing Script（削除されたスクリプトの空参照）を持つGameObject</summary>
+		public readonly HashSet<GameObject> ObjectsWithMissingScripts = new HashSet<GameObject>();
+
+		/// <summary>マテリアルスロットにnull(未設定)が含まれるRenderer</summary>
+		public readonly HashSet<Renderer> RenderersWithMissingMaterialSlots = new HashSet<Renderer>();
+
 		public void Merge(IAddonData other)
 		{
 			if (!(other is AssetHealthAddonData o)) return;
@@ -29,6 +35,8 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 			ReadWriteDisabledTextures.UnionWith(o.ReadWriteDisabledTextures);
 			MipmapStreamingDisabledTextures.UnionWith(o.MipmapStreamingDisabledTextures);
 			BlendShapeNormalsCalculateMeshes.UnionWith(o.BlendShapeNormalsCalculateMeshes);
+			ObjectsWithMissingScripts.UnionWith(o.ObjectsWithMissingScripts);
+			RenderersWithMissingMaterialSlots.UnionWith(o.RenderersWithMissingMaterialSlots);
 		}
 	}
 }

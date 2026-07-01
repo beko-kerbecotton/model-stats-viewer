@@ -17,7 +17,35 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 			var data = stats.GetAddonData<AssetHealthAddonData>();
 
 			CheckMesh(go, data);
+			CheckMissingScript(go, data);
+			CheckMissingMaterialSlot(go, data);
 			foreach (var tex in stats.SharedTextures) CheckTexture(tex, data);
+		}
+
+		private void CheckMissingScript(GameObject go, AssetHealthAddonData data)
+		{
+			foreach (var component in go.GetComponents<Component>())
+			{
+				if (component == null)
+				{
+					data.ObjectsWithMissingScripts.Add(go);
+					return;
+				}
+			}
+		}
+
+		private void CheckMissingMaterialSlot(GameObject go, AssetHealthAddonData data)
+		{
+			if (!go.TryGetComponent<Renderer>(out var renderer)) return;
+
+			foreach (var mat in renderer.sharedMaterials)
+			{
+				if (mat == null)
+				{
+					data.RenderersWithMissingMaterialSlots.Add(renderer);
+					return;
+				}
+			}
 		}
 
 		private void CheckMesh(GameObject go, AssetHealthAddonData data)
