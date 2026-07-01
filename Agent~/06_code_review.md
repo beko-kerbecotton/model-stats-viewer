@@ -1,209 +1,68 @@
-# コードレビュー報告書
+# コードレビュー（既存実装）
 
-## 概要
-`Editor/` ディレクトリ配下の全コードを対象に、以下の観点でレビューを行った。
-- 単一責任の原則（一つのファイルが複数の機能を持っていないか）
-- コードスタイルの一貫性（複数ファイルで別の書き方を行っていないか）
-- 設計アーキテクチャとの整合性
-- その他バグリスク・保守性に関する指摘
+2026-07-02 時点のコードを一通り読み、見つかった問題点・改善点をまとめる。優先度は「実際の挙動を壊しうるか」で判断している。
 
 ---
 
-## 1. 重大な問題（修正推奨）
+## 🔴 重要
 
-### 1-1. `NodeStats.cs` — `BuildDiffData` と `NodeStats` が同一ファイルに混在
+### 1. `.gitignore` が `*.meta` を全面除外しており、.meta ファイルが1つもコミットされていない
+- 該当: [.gitignore](.gitignore) の `*.meta` 行
+- `git ls-files` で確認したところ、`Editor.meta` / `ModelStats.meta` / `package.json.meta` は元より、`Editor/` 配下の全 `.cs.meta`・`.asmdef.meta`・フォルダの `.meta` が **1件もリポジトリに存在しない**。
+- Unity ではアセットの GUID は `.meta` ファイルに保存され、これが安定していないと「別マシンで clone した瞬間に全アセットの GUID が再生成される」問題が起きる。特に `ModelStats/Animation/tst0.mat` や `New Animation.anim` のように **GUID 参照で結びついているテストアセット** は、clone 先で `.meta` が再生成されると参照が切れる（`New Animation.anim` の Object Reference カーブが `tst0.mat`/`tst1.mat` を見失う）。
+- UPMパッケージとして配布する前提（`02_Archtecture.md`）なので、`.meta` の欠落は「Package Managerで他プロジェクトに追加し直すたびにGUIDが変わる」＝**他のシーン/プレハブからの参照が壊れるリスク**に直結する。
+- 対応案: `.gitignore` から `*.meta` を削除し、既存の全アセットに対して Unity 上で一度再インポートさせて `.meta` を生成した上で `git add -A` でコミットする（Unity公式のバージョン管理ガイドどおり、`Library/` や `Temp/` は無視するが `*.meta` は必ずコミットする）。
 
-**ファイル**: [`Editor/Core/NodeStats.cs`](/Editor/Core/NodeStats.cs:1)
-
-`BuildDiffData`（ビルド前後の差分データ）と `NodeStats`（階層構造の統計データ）は役割が明確に異なる。
-`BuildDiffData` は NDMF ビルド後の比較専用データであり、`NodeStats` はツリー走査時の統計コンテナである。
-同一ファイルに置くことで `NodeStats` クラスの責務が曖昧になり、将来的な拡張時に混乱を招く。
-
-**推奨**: `BuildDiffData` を別ファイル（例: `Editor/Core/BuildDiffData.cs`）に分離する。
-
----
-
-### 1-2. `TextureAnalyzer.cs` — コレクターが VRAM 計算とテクスチャ抽出の二つの責務を持っている
-
-**ファイル**: [`Editor/Collectors/TextureAnalyzer.cs`](/Editor/Collectors/TextureAnalyzer.cs:15-42)
-
-`ProcessNode` 内で以下の二つの処理を行っている。
-1. マテリアルからテクスチャを抽出して `SharedTextures` に追加
-2. VRAM 使用量を計算して `VramUsage.Default` に加算
-
-コレクターは「データの収集」に特化すべきであり、VRAM 計算は `AggregateAndCalculateVram`（`ModelStatsEngine`）で既に行われている。
-この重複により、`TextureAnalyzer` が実行されたノードとその子ノードの VRAM が二重計上される可能性がある。
-
-**推奨**: `TextureAnalyzer` はテクスチャ抽出のみに責務を限定し、VRAM 計算は `AggregateAndCalculateVram` に一元化する。
+### 2. `ModelStatsEngine` のキャッシュ命中判定が GameObject **名前の文字列比較**になっている
+- 該当: [Editor/Core/ModelStatsEngine.cs:111-116](Editor/Core/ModelStatsEngine.cs#L111-L116)（`GetOrCalculate`）、[Editor/Core/RootCache.cs:19](Editor/Core/RootCache.cs#L19)（`RootTag`）
+  ```csharp
+  if (_cache != null && _cache.RootTag == root.name) { return; }
+  ```
+- `RootTag` は `root.name` の文字列で、GameObject の同一性ではなく「名前が同じかどうか」でキャッシュ再利用を判断している。
+- 兄弟関係にない2体のアバター（別コンテナ配下）がたまたま同名（"Avatar", "Body" など、複製してリネームし忘れたケースはよくある）の場合、片方を選択して計算した直後にもう片方を選択すると、**別オブジェクトなのにキャッシュヒットしたと判定され、古い（無関係な）統計がそのまま表示され続ける**。名前を変えない限り再計算されないため、ユーザーが気づきにくい形で誤った頂点数/マテリアル一覧が出る。
+- 対応案: 判定を `root.GetInstanceID()` ベースに変更する（`RootTag` は表示用に残してもよいが、キャッシュ命中の可否には使わない）。これは後述の「複数アバターの同時キャッシュ」（[08_refactor_review.md](08_refactor_review.md)参照）とセットで直すと良い。
 
 ---
 
-### 1-3. `BuildDiffDrawer.cs` — `FormatBytes` が `ModelStatsUtility.FormatBytes` と重複
+## 🟡 中
 
-**ファイル**: [`Editor/UI/NDMF/BuildDiffDrawer.cs`](/Editor/UI/NDMF/BuildDiffDrawer.cs:65-75)
+### 3. 設計ドキュメントと実装が乖離している（"実装済み"のはずの機能が実際には存在しない）
+- [Agent~/01_project_overview.md](01_project_overview.md) と [Agent~/02_Archtecture.md](02_Archtecture.md)（内容が同一の [05_pre_created.md](05_pre_created.md) も同様）には、未知コンポーネントをリフレクションで再帰走査する `GenericReflectionCollector`、および「複数アバター混在時の警告表示」が **✅ 実装済み・設計確定** として記載されている。
+- 実際のコードには `MeshCollector` / `AnimationCollector` / `TextureAnalyzer` / `ModularAvatarCollector` の4つの Collector しか存在せず、いずれも既知コンポーネント専用。汎用リフレクション経路は未実装（`GenericReflectionCollector` で grep しても `05_pre_created.md` 内の記述しかヒットしない）。
+- 複数アバター混在警告（`console.warnicon.sml` 等）も grep で該当コードが見つからない。
+- → 現状、**未知のコンポーネント/ScriptableObject内に隠れたテクスチャ参照は一切拾えない**（VRAM・テクスチャ一覧が過小評価される可能性がある）。今後 PhysBone/Contact/Constraint 対応を追加する前に、ドキュメントの実態への合わせ込み（✅→📅への格下げ、または実装）を検討したい。
 
-`BuildDiffDrawer` 内に `FormatBytes` メソッドが独自に実装されているが、同じ機能が [`Editor/Core/ModelStatsUtility.cs`](/Editor/Core/ModelStatsUtility.cs:43-55) に存在する。
-さらに、両者の実装が微妙に異なる。
+### 4. `IStatModifier` / `IAddonData` が定義のみで実装ゼロ（未使用の拡張点）
+- [Editor/Core/IStatModifier.cs](Editor/Core/IStatModifier.cs) と [Editor/Core/IAddonData.cs](Editor/Core/IAddonData.cs) はどちらもインターフェースのみ定義されており、grep した限り実装クラスが1つもない。
+- `NodeStats.Modified` は現状常に `Default` と同値（`ApplyFinalModifiers` が回す `_modifiers` が空リストのため）。AAO/LAC の削減量表示は `NdmfBuildHelper` によるフル NDMF ビルド実行（実測値の差分）で実現されており、`IStatModifier`（軽量な推定値差し替え）は使われていない。
+- 悪いことではない（むしろ今回追加する PhysBone/Contact/Constraint 等の新規統計は `IAddonData` にそのまま乗せられる設計になっている＝拡張性は保たれている）が、「使われる予定のない抽象」を放置すると将来「これは何のためにあるのか」が分からなくなる。`LAC_MEMORY_ESTIMATION` バージョン定義（asmdef に既に存在、[Editor/net.bekobeko.modelstatsviewer.editor.asmdef:48](Editor/net.bekobeko.modelstatsviewer.editor.asmdef#L48)）を使った軽量推定 `IStatModifier` の実装、といった具体的な使い道をタスク化するか、当面使わないなら役割をコメントで明記しておくことを推奨。
 
-| 項目 | `ModelStatsUtility.FormatBytes` | `BuildDiffDrawer.FormatBytes` |
-|---|---|---|
-| 0B のフォーマット | `$"{dblSByte:0} {Suffix[i]}"` | `$"{dblSByte:0} {Suffix[i]}"` |
-| 小数点以下 | `$"{dblSByte:0.00} {Suffix[i]}"` | `$"{dblSByte:0.00} {Suffix[i]}"` |
-| 使用単位 | B, KB, MB, GB, **TB** | B, KB, MB, GB（**TB なし**） |
-
-**推奨**: `BuildDiffDrawer` から `FormatBytes` を削除し、`ModelStatsUtility.FormatBytes` を使用する。
-
----
-
-### 1-4. `ModelStatsInspectorGUI.cs` — UI 層がエンジンの直接呼び出しと描画の両方を行っている
-
-**ファイル**: [`Editor/ModelStatsInspectorGUI.cs`](/Editor/ModelStatsInspectorGUI.cs:77-118)
-
-`DrawStatisticsUI` メソッド内で以下の処理が混在している。
-1. `ModelStatsEngine.Calculate(root)` の呼び出し（データ取得）
-2. `EditorPrefs` の読み書き（設定管理）
-3. `EditorGUILayout` による描画
-
-アーキテクチャドキュメント（`02_Archtecture.md`）では「UI層がデータやキャッシュの保持、および重い解析処理を行わないように徹底して分離すること」と明記されているが、`Calculate` の呼び出しが UI 層に含まれている。
-
-**推奨**: エンジン呼び出しをラッパーやファサードに委譲し、UI 層は描画のみに集中させる。
+### 5. ローカライズ言語フォルダに重複ファイルが残っている
+- `Editor/Localization/en/ndmf.json` と `Editor/Localization/en/en_ndmf.json`、`Editor/Localization/ja/ndmf.json` と `Editor/Localization/ja/ja_ndmf.json` が両方存在し、キーが重複している（プレフィックス無しの `ndmf.json` 側が `NDMF.DiffVertices` 等の分だけ多い＝あとから追加した内容が正式な命名規則のファイルに反映されていない）。
+- `Localization.LoadLanguage` は言語フォルダ内の `*.json` を全部読み込むため両方ロードされる。`Directory.GetFiles` の順序は保証されないため、キーが重複した場合に「どちらの値が最終的に勝つか」が環境依存になる。
+- 対応: 命名規則から外れている `ndmf.json`（プレフィックス無し）を削除し、`en_ndmf.json` / `ja_ndmf.json` 側に不足分（`NDMF.DiffVertices` 等）をマージする。
 
 ---
 
-## 2. 中程度の問題（改善推奨）
+## 🟢 軽微
 
-### 2-1. `NodeStats.cs` — `Merge` メソッドが複数の責務を持っている
+### 6. `ModelStatsInspectorGUI.DrawStatisticsUI` の EditorOnly 判定が冗長
+- [Editor/ModelStatsInspectorGUI.cs:101](Editor/ModelStatsInspectorGUI.cs#L101)
+  ```csharp
+  if (target.CompareTag("EditorOnly") || currentStats.IsEditorOnly)
+  ```
+- `NodeStats.IsEditorOnly` は `TraverseAndCollect` 内で既に `parentIsEditorOnly || go.CompareTag("EditorOnly")` として計算済み（[Editor/Core/ModelStatsEngine.cs:126](Editor/Core/ModelStatsEngine.cs#L126)）なので、`target.CompareTag("EditorOnly")` は常に `currentStats.IsEditorOnly` に包含される。実害はないが `currentStats.IsEditorOnly` のみで良い。
 
-**ファイル**: [`Editor/Core/NodeStats.cs`](/Editor/Core/NodeStats.cs:86-107)
+### 7. `ModelStatsUtility.GetTexturesFromMaterial` / `GetTexturePropertyName` がシェーダーの全プロパティを毎回舐める
+- [Editor/Core/ModelStatsUtility.cs:60-107](Editor/Core/ModelStatsUtility.cs#L60-L107)
+- `TextureAnalyzer` はノードごとに呼ばれるため、同じマテリアル・同じシェーダーに対して `ShaderUtil.GetPropertyCount`/`GetPropertyName` を何度も再実行している。ノード数が多い大きめのアバターでは無視できない再計算になりうる。`Dictionary<Shader, string[]>` 等でプロパティ名一覧をキャッシュすると軽くなる。
 
-`Merge` メソッドで以下の4種類のマージを行っている。
-1. `Vertices` / `Triangles` の加算
-2. `SharedMaterials` / `SharedTextures` の結合
-3. `_addonDataMap` のマージ
-4. `Inventory` のマージ
-
-特に `_addonDataMap` のマージは `IAddonData.Merge` に委譲されているが、`Inventory` のマージは `NodeStats` 内で直接ループ処理されている。
-マージロジックの責任分界が不統一。
-
-**推奨**: `ResourceInventory` に `Merge` メソッドを追加し、マージロジックを各クラスに閉じ込める。
-
----
-
-### 2-2. `ResourceInventory.cs` — `Map` が public フィールド
-
-**ファイル**: [`Editor/Core/ResourceInventory.cs`](/Editor/Core/ResourceInventory.cs:9)
-
-`Map` が `public` フィールドとして公開されており、外部から直接操作可能。
-カプセル化の原則に反し、不意な変更のリスクがある。
-
-**推奨**: `private` または `internal` に変更し、必要なアクセサメソッドのみを公開する。
+### 8. `TextureItemDrawer` がインスペクタ表示中に直接インポート設定を書き換える
+- [Editor/UI/Texture/TextureItemDrawer.cs:69-93](Editor/UI/Texture/TextureItemDrawer.cs#L69-L93)
+- 「統計を見るだけ」のパネルに見えて、`maxTextureSize` / `textureCompression` を変更すると即座に `SaveAndReimport()` される。そのテクスチャを使う全アセットに影響する破壊的変更であり、意図的な機能だとは思うが確認なしに実行される。仕様として問題なければそのままでよいが、共有アセットへの直接書き込みである点は認識しておきたい。
 
 ---
 
-### 2-3. `ModelStatsEngine.cs` — `Calculate` が static メソッドで状態を持つ
-
-**ファイル**: [`Editor/Core/ModelStatsEngine.cs`](/Editor/Core/ModelStatsEngine.cs:74-99)
-
-`ModelStatsEngine` は `static` クラスでありながら、`_cache`、`_globalVersion`、`_buildDiffs` などのインスタンス状態を持つ。
-テストが困難で、状態の予期しない変更（特にドメインリロード時）のデバッグが難しい。
-
-**推奨**: シングルトンパターンまたはインスタンスベースの設計を検討する。
-
----
-
-### 2-4. `Localization.cs` — カスタム JSON パーサーの使用
-
-**ファイル**: [`Editor/Localization/Localization.cs`](/Editor/Localization/Localization.cs:84-217)
-
-JSON のパースにカスタム実装（`ParseJsonToDictionary`、`ParseEntry`）が使われている。
-Unity には `JsonUtility` や `Newtonsoft.Json`（パッケージ追加可能）が存在し、カスタムパーサーはバグリスクが高い。
-実際に、エスケープシーケンス（`\\`）の処理が不完全で、`value` が `null` になるケースがある。
-
-**推奨**: `JsonUtility.FromJson` を使用するか、シリアライズ可能なデータ構造に変更する。
-
----
-
-### 2-5. `MaterialItemDrawer.cs` — `DrawBadge` が UI 描画とロジックの混合
-
-**ファイル**: [`Editor/UI/Material/MaterialItemDrawer.cs`](/Editor/UI/Material/MaterialItemDrawer.cs:97-118)
-
-`DrawBadge` メソッドがバッジの描画を行っているが、`EditorGUI.DrawRect` と `GUI.Label` を直接使用しており、他の描画コード（`EditorGUILayout` ベース）とスタイルが異なる。
-また、`fontSize = 14` は `EditorStyles.miniLabel` のデフォルトと異なり、一貫性がない。
-
-**推奨**: `EditorGUILayout` ベースに統一するか、専用の `GUIStyle` を定義して一貫性を保つ。
-
----
-
-## 3. 軽微な問題（参考指摘）
-
-### 3-1. 命名の不統一
-
-| パターン | 例 |
-|---|---|
-| `Default` / `Modified` | `StatValue<T>` |
-| `preBuild` / `postBuild` | `BuildDiffData` |
-| `cur` / `rt` | `MainStatsDrawer` の引数名 |
-
-`cur` / `rt` は略語で可読性が低い。`current` / `root` に統一を推奨。
-
----
-
-### 3-2. `ResourceSource.cs` — `readonly` フィールドとコンストラクタの冗長性
-
-**ファイル**: [`Editor/Core/ResourceSource.cs`](/Editor/Core/ResourceSource.cs:3-21)
-
-C# 9.0 以降では `record struct` または `init` プロパティを使用できるが、現在の実装は手動コンストラクタ。
-特に `operator ==` / `operator !=` のオーバーロードは `record` で自動生成可能。
-
----
-
-### 3-3. `RootCache.cs` — `RootTag` の使用箇所がない
-
-**ファイル**: [`Editor/Core/RootCache.cs`](/Editor/Core/RootCache.cs:19)
-
-`RootTag` が定義されているが、どこからも参照されていない。
-不要なフィールドは削除すべき。
-
----
-
-### 3-4. `ModelStatsEngine.cs` — `_buildDiffs` のスレッドセーフティ
-
-**ファイル**: [`Editor/Core/ModelStatsEngine.cs`](/Editor/Core/ModelStatsEngine.cs:27)
-
-Unity のメインスレッドでしか実行されないため実害はないが、将来的に非同期処理を導入する可能性がある場合は `ConcurrentDictionary` 等の使用を検討すべき。
-
----
-
-### 3-5. `MeshCollector.cs` — `ProcessRenderer` の条件分岐
-
-**ファイル**: [`Editor/Collectors/MeshCollector.cs`](/Editor/Collectors/MeshCollector.cs:28-68)
-
-`ProcessRenderer` 内で `SkinnedMeshRenderer` かどうかの判定を再度行っているが、呼び出し元の `ProcessNode` で既に判定済み。
-`ProcessRenderer` を `SkinnedMeshRenderer` 用と `MeshRenderer` 用に分割するか、`Renderer` から `Mesh` を取得するユーティリティメソッドに委譲すべき。
-
----
-
-## 4. 設計アーキテクチャとの整合性チェック
-
-| 項目 | 状況 | 備考 |
-|---|---|---|
-| UI層がエンジン処理を行っている | ❌ | `ModelStatsInspectorGUI` が `Calculate` を直接呼び出し |
-| コレクターの優先度制御 | ✅ | `Priority` プロパティで制御 |
-| アドオン機構 | ✅ | `IAddonData` インターフェースで拡張 |
-| リソースドロワーの自動登録 | ✅ | `CustomResourceDrawerAttribute` + リフレクション |
-| キャッシュのバージョン管理 | ✅ | `_globalVersion` で管理 |
-| 名前空間の統一 | ⚠️ | `modelstatsviewer` に `tats` のタイポあり（`02_Archtecture.md` 記載の通り） |
-
----
-
-## 5. 総合評価
-
-全体的にインターフェース設計は良好で、コレクター・ドロワーの拡張機構は柔軟性が高い。
-ただし、以下の点で改善の余地がある。
-
-1. **ファイル単位の責務分離**: `NodeStats.cs`、`BuildDiffDrawer.cs` で機能の混在が見られる
-2. **コードの重複**: `FormatBytes` の重複実装
-3. **UI層とエンジン層の境界**: `Calculate` の呼び出しが UI 層に含まれている
-4. **カスタム JSON パーサー**: 標準ライブラリへの置き換えを推奨
-
-これらの修正により、保守性・テスト容易性が向上する。
+## 次アクション
+- 🔴 の2件（`.meta`未コミット、キャッシュのバグ）は [04_current_task.md](04_current_task.md) に高優先度タスクとして追加した。
+- 構造・設計に関する提案は [08_refactor_review.md](08_refactor_review.md) にまとめた。
