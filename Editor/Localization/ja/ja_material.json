@@ -1,0 +1,20 @@
+{
+	"items": [
+		{
+			"key": "Material.MaterialList",
+			"value": "マテリアル一覧"
+		},
+		{
+			"key": "Material.RenderQueue",
+			"value": "レンダーキュー"
+		},
+		{
+			"key": "Material.UsedTextures",
+			"value": "使用テクスチャ"
+		},
+		{
+			"key": "Material.UsedBy",
+			"value": "参照箇所"
+		}
+	]
+}

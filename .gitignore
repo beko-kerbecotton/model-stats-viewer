@@ -1,0 +1,22 @@
+# Claude Code ユーザー固有設定（settings.json はプロジェクト共有設定なのでコミット対象）
+.claude/settings.local.json
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# JetBrains IDE
+.idea/
+
+# claude
+.claude/
+
+# vscode
+.vscode/
+.vscode-workspace~
+
+# Unity
+*.meta

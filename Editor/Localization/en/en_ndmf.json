@@ -1,0 +1,20 @@
+{
+	"items": [
+		{
+			"key": "NDMF.BuildAndCompare",
+			"value": "NDMF Build & Compare"
+		},
+		{
+			"key": "NDMF.BuildButton",
+			"value": "Build & Compare"
+		},
+		{
+			"key": "NDMF.BuildDiff",
+			"value": "Build Diff"
+		},
+		{
+			"key": "NDMF.NoChanges",
+			"value": "No changes detected after build."
+		}
+	]
+}

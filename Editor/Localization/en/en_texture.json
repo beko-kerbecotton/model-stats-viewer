@@ -1,0 +1,32 @@
+{
+	"items": [
+		{
+			"key": "Texture.TextureList",
+			"value": "Texture List"
+		},
+		{
+			"key": "Texture.Resolution",
+			"value": "Resolution"
+		},
+		{
+			"key": "Texture.Format",
+			"value": "Format"
+		},
+		{
+			"key": "Texture.Compression",
+			"value": "Compression"
+		},
+		{
+			"key": "Texture.UsedBy",
+			"value": "Used By"
+		},
+		{
+			"key": "Texture.Vram",
+			"value": "VRAM Usage"
+		},
+		{
+			"key": "Texture.MaxSize",
+			"value": "Max Size"
+		}
+	]
+}

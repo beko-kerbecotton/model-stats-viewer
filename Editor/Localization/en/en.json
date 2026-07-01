@@ -1,0 +1,44 @@
+{
+	"items": [
+		{
+			"key": "Inspector.Title",
+			"value": "Model Statistics"
+		},
+		{
+			"key": "Inspector.EditorOnlyWarn",
+			"value": "EditorOnly: Excluded from totals."
+		},
+		{
+			"key": "Inspector.ShowDebug",
+			"value": "Debug Info"
+		},
+		{
+			"key": "Inspector.State",
+			"value": "Status"
+		},
+		{
+			"key": "Inspector.Recalculated",
+			"value": "Recalculated"
+		},
+		{
+			"key": "Inspector.Cached",
+			"value": "Cached"
+		},
+		{
+			"key": "Inspector.CalcTime",
+			"value": "Time"
+		},
+		{
+			"key": "Main.Vertices",
+			"value": "Vertices"
+		},
+		{
+			"key": "Main.Triangles",
+			"value": "Triangles"
+		},
+		{
+			"key": "Main.Vram",
+			"value": "VRAM Usage"
+		}
+	]
+}

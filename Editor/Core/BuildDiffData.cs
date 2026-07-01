@@ -1,0 +1,42 @@
+using System;
+
+namespace net.bekobeko.modelstatsviewer.editor.core
+{
+	/// <summary>
+	/// ビルド前後の差分データ
+	/// </summary>
+	[System.Serializable]
+	public class BuildDiffData
+	{
+		public bool hasData;
+
+		public int preBuildNodeCount;
+		public int preBuildVertices;
+		public int preBuildTriangles;
+		public long preBuildVram;
+		public int preBuildMaterialCount;
+		public int preBuildTextureCount;
+
+		public int postBuildNodeCount;
+		public int postBuildVertices;
+		public int postBuildTriangles;
+		public long postBuildVram;
+		public int postBuildMaterialCount;
+		public int postBuildTextureCount;
+
+		public int nodeCountDelta;
+		public int verticesDelta;
+		public int trianglesDelta;
+		public long vramDelta;
+		public int materialCountDelta;
+		public int textureCountDelta;
+
+		public bool hasChanges =>
+			nodeCountDelta != 0 ||
+			verticesDelta != 0 ||
+			trianglesDelta != 0 ||
+			vramDelta != 0 ||
+			materialCountDelta != 0 ||
+			textureCountDelta != 0;
+	}
+}

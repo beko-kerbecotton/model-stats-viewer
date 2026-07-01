@@ -1,0 +1,52 @@
+{
+    "name": "net.bekobeko.modelstatsviewer.editor",
+    "rootNamespace": "net.bekobeko.modelstatsviewer.editor",
+    "references": [
+        "nadena.dev.modular-avatar.core",
+        "nadena.dev.ndmf",
+        "dev.limitex.avatar-compressor.editor",
+        "dev.limitex.avatar-compressor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "nadena.dev.modular-avatar",
+            "expression": "1.10.0",
+            "define": "MA_MATERIAL_SETTER"
+        },
+        {
+            "name": "nadena.dev.modular-avatar",
+            "expression": "1.13.0",
+            "define": "MA_MATERIAL_SWAP"
+        },
+        {
+            "name": "nadena.dev.modular-avatar",
+            "expression": "0.0.0",
+            "define": "HAS_MODULAR_AVATAR"
+        },
+        {
+            "name": "nadena.dev.ndmf",
+            "expression": "0.0.0",
+            "define": "HAS_NDMF"
+        },
+        {
+            "name": "dev.limitex.avatar-compressor",
+            "expression": "0.0.0",
+            "define": "HAS_AVATAR_COMPRESSOR"
+        },
+        {
+            "name": "dev.limitex.avatar-compressor",
+            "expression": "0.2.0",
+            "define": "LAC_MEMORY_ESTIMATION"
+        }
+    ],
+    "noEngineReferences": false
+}

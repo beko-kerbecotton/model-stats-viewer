@@ -1,0 +1,44 @@
+{
+	"items": [
+		{
+			"key": "Inspector.Title",
+			"value": "モデル統計"
+		},
+		{
+			"key": "Inspector.EditorOnlyWarn",
+			"value": "EditorOnly: 合計には含まれません。"
+		},
+		{
+			"key": "Inspector.ShowDebug",
+			"value": "デバッグ情報"
+		},
+		{
+			"key": "Inspector.State",
+			"value": "状態"
+		},
+		{
+			"key": "Inspector.Recalculated",
+			"value": "再計算済み"
+		},
+		{
+			"key": "Inspector.Cached",
+			"value": "キャッシュ"
+		},
+		{
+			"key": "Inspector.CalcTime",
+			"value": "計算時間"
+		},
+		{
+			"key": "Main.Vertices",
+			"value": "頂点数"
+		},
+		{
+			"key": "Main.Triangles",
+			"value": "ポリゴン数"
+		},
+		{
+			"key": "Main.Vram",
+			"value": "VRAM使用量"
+		}
+	]
+}

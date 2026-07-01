@@ -1,0 +1,32 @@
+{
+	"items": [
+		{
+			"key": "Texture.TextureList",
+			"value": "テクスチャ一覧"
+		},
+		{
+			"key": "Texture.Resolution",
+			"value": "解像度"
+		},
+		{
+			"key": "Texture.Format",
+			"value": "フォーマット"
+		},
+		{
+			"key": "Texture.Compression",
+			"value": "圧縮設定"
+		},
+		{
+			"key": "Texture.UsedBy",
+			"value": "参照箇所"
+		},
+		{
+			"key": "Texture.Vram",
+			"value": "VRAM使用量"
+		},
+		{
+			"key": "Texture.MaxSize",
+			"value": "最大解像度"
+		}
+	]
+}

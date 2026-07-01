@@ -1,0 +1,20 @@
+{
+	"items": [
+		{
+			"key": "Material.MaterialList",
+			"value": "Material List"
+		},
+		{
+			"key": "Material.RenderQueue",
+			"value": "Render Queue"
+		},
+		{
+			"key": "Material.UsedTextures",
+			"value": "Used Textures"
+		},
+		{
+			"key": "Material.UsedBy",
+			"value": "Used By"
+		}
+	]
+}
