@@ -26,21 +26,17 @@
 
 ## 🟡 中
 
-### 3. 設計ドキュメントと実装が乖離している（"実装済み"のはずの機能が実際には存在しない）
-- [Agent~/01_project_overview.md](01_project_overview.md) と [Agent~/02_Archtecture.md](02_Archtecture.md)（内容が同一の [05_pre_created.md](05_pre_created.md) も同様）には、未知コンポーネントをリフレクションで再帰走査する `GenericReflectionCollector`、および「複数アバター混在時の警告表示」が **✅ 実装済み・設計確定** として記載されている。
-- 実際のコードには `MeshCollector` / `AnimationCollector` / `TextureAnalyzer` / `ModularAvatarCollector` の4つの Collector しか存在せず、いずれも既知コンポーネント専用。汎用リフレクション経路は未実装（`GenericReflectionCollector` で grep しても `05_pre_created.md` 内の記述しかヒットしない）。
-- 複数アバター混在警告（`console.warnicon.sml` 等）も grep で該当コードが見つからない。
-- → 現状、**未知のコンポーネント/ScriptableObject内に隠れたテクスチャ参照は一切拾えない**（VRAM・テクスチャ一覧が過小評価される可能性がある）。今後 PhysBone/Contact/Constraint 対応を追加する前に、ドキュメントの実態への合わせ込み（✅→📅への格下げ、または実装）を検討したい。
+### 3. ~~設計ドキュメントと実装が乖離している~~ → 対応済み（2026-07-02）
+- 当初の指摘: `Agent~/05_pre_created.md`（当時存在。現在は削除済み）に、未知コンポーネントをリフレクションで再帰走査する `GenericReflectionCollector`、および「複数アバター混在時の警告表示」が **✅ 実装済み・設計確定** と記載されていたが、実際のコードには存在しなかった。
+  - 訂正: `01_project_overview.md`/`02_Archtecture.md`/`05_pre_created.md`が「内容同一」と書いたのは本レビューの誤りで、実際は `05_pre_created.md` のみが該当のロードマップ内容を持っていた。
+- 対応として `05_pre_created.md` は削除し、内容を精査した上で `02_Archtecture.md` の「実装状況」セクションに統合、`01_project_overview.md` の該当箇所にも実装済み/未実装の注記を追加した。`GenericReflectionCollector`（未知コンポーネントの汎用走査）は依然未実装であることを明記済み。
 
-### 4. `IStatModifier` / `IAddonData` が定義のみで実装ゼロ（未使用の拡張点）
-- [Editor/Core/IStatModifier.cs](Editor/Core/IStatModifier.cs) と [Editor/Core/IAddonData.cs](Editor/Core/IAddonData.cs) はどちらもインターフェースのみ定義されており、grep した限り実装クラスが1つもない。
-- `NodeStats.Modified` は現状常に `Default` と同値（`ApplyFinalModifiers` が回す `_modifiers` が空リストのため）。AAO/LAC の削減量表示は `NdmfBuildHelper` によるフル NDMF ビルド実行（実測値の差分）で実現されており、`IStatModifier`（軽量な推定値差し替え）は使われていない。
-- 悪いことではない（むしろ今回追加する PhysBone/Contact/Constraint 等の新規統計は `IAddonData` にそのまま乗せられる設計になっている＝拡張性は保たれている）が、「使われる予定のない抽象」を放置すると将来「これは何のためにあるのか」が分からなくなる。`LAC_MEMORY_ESTIMATION` バージョン定義（asmdef に既に存在、[Editor/net.bekobeko.modelstatsviewer.editor.asmdef:48](Editor/net.bekobeko.modelstatsviewer.editor.asmdef#L48)）を使った軽量推定 `IStatModifier` の実装、といった具体的な使い道をタスク化するか、当面使わないなら役割をコメントで明記しておくことを推奨。
+### 4. `IStatModifier` は依然未実装／`IAddonData` は多数実装済みに更新
+- [Editor/Core/IStatModifier.cs](Editor/Core/IStatModifier.cs) は引き続き実装クラスが1つもない（AAO/LAC の削減量表示は `NdmfBuildHelper` によるフル NDMF ビルド実行の実測差分で実現されており、軽量推定の`IStatModifier`は使われていない）。使う予定が無いなら役割をコメントで明記するか、`LAC_MEMORY_ESTIMATION`を使った軽量推定の実装をタスク化することを推奨、という指摘は継続。
+- [Editor/Core/IAddonData.cs](Editor/Core/IAddonData.cs) は、今回追加した PhysBone/Contact/Constraint/その他Performance Rank項目/アセットヘルス/Expression Parameter使用量/ダウンロードサイズの各Addonデータで実装済みとなった。想定どおり、コア（`ModelStatsEngine`/`NodeStats`）に変更を入れずに新統計を追加できる拡張点として機能している。
 
-### 5. ローカライズ言語フォルダに重複ファイルが残っている
-- `Editor/Localization/en/ndmf.json` と `Editor/Localization/en/en_ndmf.json`、`Editor/Localization/ja/ndmf.json` と `Editor/Localization/ja/ja_ndmf.json` が両方存在し、キーが重複している（プレフィックス無しの `ndmf.json` 側が `NDMF.DiffVertices` 等の分だけ多い＝あとから追加した内容が正式な命名規則のファイルに反映されていない）。
-- `Localization.LoadLanguage` は言語フォルダ内の `*.json` を全部読み込むため両方ロードされる。`Directory.GetFiles` の順序は保証されないため、キーが重複した場合に「どちらの値が最終的に勝つか」が環境依存になる。
-- 対応: 命名規則から外れている `ndmf.json`（プレフィックス無し）を削除し、`en_ndmf.json` / `ja_ndmf.json` 側に不足分（`NDMF.DiffVertices` 等）をマージする。
+### 5. ~~ローカライズ言語フォルダに重複ファイルが残っている~~ → 対応済み（2026-07-02）
+- プレフィックス無しの `ndmf.json`（en/ja両方）を削除し、不足していたキー（`NDMF.DiffVertices`等）を正式な `en_ndmf.json`/`ja_ndmf.json` にマージ済み。
 
 ---
 
@@ -64,5 +60,5 @@
 ---
 
 ## 次アクション
-- 🔴 の2件（`.meta`未コミット、キャッシュのバグ）は [04_current_task.md](04_current_task.md) に高優先度タスクとして追加した。
-- 構造・設計に関する提案は [08_refactor_review.md](08_refactor_review.md) にまとめた。
+- 🔴 の2件（`.meta`未コミット、キャッシュのバグ）を含め、本ファイルの指摘は全て対応済み（2026-07-02）。
+- 構造・設計に関する提案は [08_refactor_review.md](08_refactor_review.md) にまとめた（プラグイン探索の共通化は対応済み、複数アバターキャッシュは引き続き未対応）。
