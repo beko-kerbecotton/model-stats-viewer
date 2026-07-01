@@ -1,0 +1,28 @@
+{
+	"items": [
+		{
+			"key": "PhysBone.Title",
+			"value": "PhysBone"
+		},
+		{
+			"key": "PhysBone.ComponentCount",
+			"value": "PhysBoneコンポーネント数（公式Rank判定値）"
+		},
+		{
+			"key": "PhysBone.AffectedTransforms",
+			"value": "影響Transform数"
+		},
+		{
+			"key": "PhysBone.ColliderCount",
+			"value": "PhysBoneCollider数"
+		},
+		{
+			"key": "PhysBone.Self",
+			"value": "PhysBone本体"
+		},
+		{
+			"key": "PhysBone.NoColliders",
+			"value": "（コライダー未設定）"
+		}
+	]
+}

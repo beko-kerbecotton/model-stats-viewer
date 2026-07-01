@@ -1,0 +1,28 @@
+{
+	"items": [
+		{
+			"key": "PhysBone.Title",
+			"value": "PhysBone"
+		},
+		{
+			"key": "PhysBone.ComponentCount",
+			"value": "PhysBone Components (official rank count)"
+		},
+		{
+			"key": "PhysBone.AffectedTransforms",
+			"value": "Affected Transforms"
+		},
+		{
+			"key": "PhysBone.ColliderCount",
+			"value": "PhysBone Colliders"
+		},
+		{
+			"key": "PhysBone.Self",
+			"value": "PhysBone"
+		},
+		{
+			"key": "PhysBone.NoColliders",
+			"value": "(No colliders assigned)"
+		}
+	]
+}
