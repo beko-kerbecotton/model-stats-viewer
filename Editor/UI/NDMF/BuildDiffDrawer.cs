@@ -106,25 +106,51 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.ndmf
 			var post = isMobile ? diff.postBuildPerfStatsQuest : diff.postBuildPerfStatsPC;
 			if (pre == null || post == null) return;
 
-			DrawRankLine(AvatarPerformanceCategory.Overall, pre, post, true);
+			bool anyRendered = TryGetRatings(pre, post, AvatarPerformanceCategory.Overall, out var overallPre, out var overallPost);
+			if (anyRendered) DrawRankLine(AvatarPerformanceCategory.Overall, overallPre, overallPost, true);
+
 			foreach (AvatarPerformanceCategory category in Enum.GetValues(typeof(AvatarPerformanceCategory)))
 			{
 				if (category == AvatarPerformanceCategory.Overall) continue;
+				if (!TryGetRatings(pre, post, category, out var preRating, out var postRating)) continue;
 
-				var preRating = pre.GetPerformanceRatingForCategory(category);
-				var postRating = post.GetPerformanceRatingForCategory(category);
+				anyRendered = true;
 				bool isExcellentBoth = preRating == PerformanceRating.Excellent && postRating == PerformanceRating.Excellent;
 				if (!showAll && isExcellentBoth) continue;
 
-				DrawRankLine(category, pre, post, false);
+				DrawRankLine(category, preRating, postRating, false);
+			}
+
+			if (!anyRendered)
+			{
+				EditorGUILayout.HelpBox(Localization.Get("NDMF.RankUnavailable"), MessageType.Warning);
 			}
 		}
 
-		private void DrawRankLine(AvatarPerformanceCategory category, AvatarPerformanceStats pre, AvatarPerformanceStats post, bool bold)
+		/// <summary>
+		/// AvatarPerformanceCategoryの列挙値の中には、このSDKバージョンの
+		/// GetPerformanceRatingForCategory内部実装が対応しておらず例外を投げるものが混在しているため、
+		/// 1カテゴリの失敗が画面全体を壊さないよう安全に取得する。
+		/// </summary>
+		private static bool TryGetRatings(AvatarPerformanceStats pre, AvatarPerformanceStats post,
+			AvatarPerformanceCategory category, out PerformanceRating preRating, out PerformanceRating postRating)
 		{
-			var preRating = pre.GetPerformanceRatingForCategory(category);
-			var postRating = post.GetPerformanceRatingForCategory(category);
+			try
+			{
+				preRating = pre.GetPerformanceRatingForCategory(category);
+				postRating = post.GetPerformanceRatingForCategory(category);
+				return true;
+			}
+			catch (Exception)
+			{
+				preRating = default;
+				postRating = default;
+				return false;
+			}
+		}
 
+		private void DrawRankLine(AvatarPerformanceCategory category, PerformanceRating preRating, PerformanceRating postRating, bool bold)
+		{
 			using (new EditorGUILayout.HorizontalScope())
 			{
 				EditorGUILayout.LabelField(category.ToString(), bold ? EditorStyles.boldLabel : EditorStyles.label, GUILayout.Width(170));

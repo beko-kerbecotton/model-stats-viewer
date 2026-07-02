@@ -47,6 +47,10 @@
 		{
 			"key": "NDMF.Dirty",
 			"value": "このビルド以降にアバターの構成が変更されています。以下の差分/ランクは古い可能性があるため、再ビルドをおすすめします。"
+		},
+		{
+			"key": "NDMF.RankUnavailable",
+			"value": "インストールされているVRChat SDKのバージョンから公式Performance Rankを取得できませんでした。"
 		}
 	]
 }

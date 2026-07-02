@@ -47,6 +47,10 @@
 		{
 			"key": "NDMF.Dirty",
 			"value": "The avatar's structure has changed since this build. The diff/rank below may be stale - consider rebuilding."
+		},
+		{
+			"key": "NDMF.RankUnavailable",
+			"value": "Could not read the official Performance Rank from the installed VRChat SDK version."
 		}
 	]
 }
