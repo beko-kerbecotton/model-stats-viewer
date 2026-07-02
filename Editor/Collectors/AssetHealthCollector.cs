@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using net.bekobeko.modelstatsviewer.editor.core;
@@ -11,6 +12,15 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 	public class AssetHealthCollector : IModelStatCollector
 	{
 		public int Priority => 150;
+
+		private struct MeshHealth { public bool BlendShapeNormalsCalculate; }
+		private struct TextureHealth { public bool ReadWriteEnabled; public bool MipmapStreamingDisabled; }
+
+		// アセット単位で1回だけAssetDatabase/AssetImporterを参照すればよいため、静的にキャッシュする
+		// (多数のノードが同じメッシュ/テクスチャを共有するケースでの重複ルックアップを避ける。
+		// staticなのでドメインリロード時に自然にクリアされる)
+		private static readonly Dictionary<Mesh, MeshHealth> MeshHealthCache = new Dictionary<Mesh, MeshHealth>();
+		private static readonly Dictionary<Texture, TextureHealth> TextureHealthCache = new Dictionary<Texture, TextureHealth>();
 
 		public void ProcessNode(GameObject go, NodeStats stats)
 		{
@@ -67,25 +77,56 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 
 			if (!mesh.isReadable) data.ReadWriteDisabledMeshes.Add(mesh);
 
+			if (!MeshHealthCache.TryGetValue(mesh, out var health))
+			{
+				health = ComputeMeshHealth(mesh);
+				MeshHealthCache[mesh] = health;
+			}
+
+			if (health.BlendShapeNormalsCalculate) data.BlendShapeNormalsCalculateMeshes.Add(mesh);
+		}
+
+		private static MeshHealth ComputeMeshHealth(Mesh mesh)
+		{
+			var health = new MeshHealth();
+
 			string path = AssetDatabase.GetAssetPath(mesh);
-			if (string.IsNullOrEmpty(path)) return;
+			if (string.IsNullOrEmpty(path)) return health;
 
 			if (mesh.blendShapeCount > 0 && AssetImporter.GetAtPath(path) is ModelImporter importer
 				&& importer.importBlendShapeNormals == ModelImporterNormals.Calculate)
 			{
-				data.BlendShapeNormalsCalculateMeshes.Add(mesh);
+				health.BlendShapeNormalsCalculate = true;
 			}
+
+			return health;
 		}
 
 		private void CheckTexture(Texture tex, AssetHealthAddonData data)
 		{
 			if (tex == null) return;
-			string path = AssetDatabase.GetAssetPath(tex);
-			if (string.IsNullOrEmpty(path)) return;
-			if (!(AssetImporter.GetAtPath(path) is TextureImporter importer)) return;
 
-			if (importer.isReadable) data.ReadWriteEnabledTextures.Add(tex);
-			if (importer.mipmapEnabled && !importer.streamingMipmaps) data.MipmapStreamingDisabledTextures.Add(tex);
+			if (!TextureHealthCache.TryGetValue(tex, out var health))
+			{
+				health = ComputeTextureHealth(tex);
+				TextureHealthCache[tex] = health;
+			}
+
+			if (health.ReadWriteEnabled) data.ReadWriteEnabledTextures.Add(tex);
+			if (health.MipmapStreamingDisabled) data.MipmapStreamingDisabledTextures.Add(tex);
+		}
+
+		private static TextureHealth ComputeTextureHealth(Texture tex)
+		{
+			var health = new TextureHealth();
+
+			string path = AssetDatabase.GetAssetPath(tex);
+			if (string.IsNullOrEmpty(path)) return health;
+			if (!(AssetImporter.GetAtPath(path) is TextureImporter importer)) return health;
+
+			health.ReadWriteEnabled = importer.isReadable;
+			health.MipmapStreamingDisabled = importer.mipmapEnabled && !importer.streamingMipmaps;
+			return health;
 		}
 	}
 }
