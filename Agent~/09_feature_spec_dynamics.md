@@ -88,16 +88,15 @@ VRChatは統一Enumではなく**型ごとに別クラス**（`VRC.SDK3.Dynamics
 
 ### 主要フィールド
 - 共通: `collisionTags : List<string>`, `radius : float`, `rootTransform : Transform`
-- Sender: `allowSelf : bool`
 - Receiver: `parameter : string`（駆動するAnimatorパラメータ名）, `receiverType`(enum: `Constant`/`OnEnter`/`Proximity` — Constant/OnEnterはbool、Proximityはfloatパラメータに対応)
+- **訂正（2026-07-02）**: 当初 Sender に `allowSelf : bool` があると記載していたが、実装時にコンパイルエラーで判明した誤り。`allowSelf` は **PhysBoneの`CollisionFilter`（`collisionFilter`/`grabFilter`/`poseFilter`）が持つフィールドであり、Contactsには存在しない**。Contactsの自己反応可否を制御する専用フィールドはSDK上に見当たらないため、静的解析ではタグ一致のみで候補を出す（自アバター内は常にマッチ候補として扱う）。
 
 ### マッチング仕様の注意
-SDK内にマッチング処理の実装は無く（クライアント側クローズドソース）、**タグの文字列一致**で判定されることだけがドキュメント/フィールド構成から読み取れる仕様。「どれに反応するか」は静的解析ではタグの集合演算（アバター内の全SenderのcollisionTags ∩ 該当ReceiverのcollisionTags）で**候補**を出すところまでが限界（`allowSelf`も考慮）。ワールド側のギミックとのマッチングは原理的に検出不可能（ワールド側のコードは見えないため）。
+SDK内にマッチング処理の実装は無く（クライアント側クローズドソース）、**タグの文字列一致**で判定されることだけがドキュメント/フィールド構成から読み取れる仕様。「どれに反応するか」は静的解析ではタグの集合演算（アバター内の全SenderのcollisionTags ∩ 該当ReceiverのcollisionTags）で**候補**を出すところまでが限界。ワールド側のギミックとのマッチングは原理的に検出不可能（ワールド側のコードは見えないため）。
 
 ### 表示方針
 - Sender/Receiverそれぞれの `collisionTags` をバッジ表示。
 - Receiverについては、**同一アバター内**でタグが1つでも一致するSenderの一覧を「反応候補」として列挙する（`ResourceInventory`と同様、タグ文字列をキーにした逆引きテーブルを`RootCache`の計算時に1回作っておくと効率的: `Dictionary<string /*tag*/, List<VRCContactSender>>`）。
-- `allowSelf == false` の場合は自アバター内Senderとのマッチ候補から除外する。
 - ワールド側ギミックとのマッチは対象外である旨をヘルプテキストで明記する（過信させない）。
 
 ---
@@ -136,7 +135,7 @@ VRChat公式SDK (`SDKPerformanceDisplay.cs` / `AvatarPerformanceStats`) で実�
 [10_feature_suggestions.md](10_feature_suggestions.md) の指摘を踏まえた警告項目。既存の `TextureItemDrawer`/`MeshCollector` が対象アセットに既にアクセスしているので、そこに警告バッジを追加する形で実装する。
 
 - **メッシュ Read/Write が無効** → 警告。NDMF/Avatar Optimizer等の非破壊改変ツールはビルド時にメッシュを読み書きするため、**編集中はRead/Write有効を推奨**（旧来の「R/Wはメモリを食うからOFF推奨」という単純な話ではなく、非破壊ワークフロー前提だと逆にONが正しい。最終ビルド後にAAO等が自動でOFFへ落とすので手動での事前OFFは不要かつ有害）。`Mesh.isReadable == false` を検出したら警告。
-- **テクスチャ Read/Write が無効** → 同様の理由（TexTransTool等のテクスチャ合成系ツールがビルド時にCPU側読み込みを必要とする）で警告。`TextureImporter.isReadable == false` を検出。
+- **テクスチャ Read/Write が有効** → 警告。**メッシュとは逆で、テクスチャはRead/Write無効が正**（有効にするとCPU側にも複製を保持し余分にメモリを消費するため）。`TextureImporter.isReadable == true` を検出したら警告する（実装当初はメッシュと同じ理由でON推奨と誤って書いていたが、これは誤り。2026-07-02訂正）。
 - **Mipmap Streamingが無効** → 警告。VRAM使用量最適化の観点で有効化が推奨されるため、`TextureImporter.mipmapEnabled && !streamingMipmaps` のようなケースで警告。
 - **BlendShape Normals が「Calculate」になっている** → 警告。表情等のBlendShapeで法線再計算(Calculate)を使うと、ビルド時間増加や意図しないシェーディング崩れの原因になりやすい。`ModelImporter.importNormals`ではなく`ModelImporter`のBlendShape法線モード（`ModelImporter.normalCalculationMode`相当、詳細はインポーター設定要確認）をチェックし、Calculateなら警告。
 

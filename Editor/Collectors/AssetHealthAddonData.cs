@@ -12,8 +12,8 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 		/// <summary>Read/Writeが無効なメッシュ（非破壊改変ツールのビルド時処理でメッシュを読めなくなるため有効を推奨）</summary>
 		public readonly HashSet<Mesh> ReadWriteDisabledMeshes = new HashSet<Mesh>();
 
-		/// <summary>Read/Writeが無効なテクスチャ（テクスチャ合成系ツールがビルド時に読めなくなるため有効を推奨）</summary>
-		public readonly HashSet<Texture> ReadWriteDisabledTextures = new HashSet<Texture>();
+		/// <summary>Read/Writeが有効なテクスチャ（CPU側にも複製を保持しメモリを余分に消費するため、通常は無効が推奨）</summary>
+		public readonly HashSet<Texture> ReadWriteEnabledTextures = new HashSet<Texture>();
 
 		/// <summary>Mipmap Streamingが無効なテクスチャ（VRAM使用量最適化のため有効を推奨）</summary>
 		public readonly HashSet<Texture> MipmapStreamingDisabledTextures = new HashSet<Texture>();
@@ -32,7 +32,7 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 			if (!(other is AssetHealthAddonData o)) return;
 
 			ReadWriteDisabledMeshes.UnionWith(o.ReadWriteDisabledMeshes);
-			ReadWriteDisabledTextures.UnionWith(o.ReadWriteDisabledTextures);
+			ReadWriteEnabledTextures.UnionWith(o.ReadWriteEnabledTextures);
 			MipmapStreamingDisabledTextures.UnionWith(o.MipmapStreamingDisabledTextures);
 			BlendShapeNormalsCalculateMeshes.UnionWith(o.BlendShapeNormalsCalculateMeshes);
 			ObjectsWithMissingScripts.UnionWith(o.ObjectsWithMissingScripts);

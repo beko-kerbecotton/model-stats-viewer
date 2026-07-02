@@ -10,7 +10,7 @@
 		},
 		{
 			"key": "Health.TextureReadWrite",
-			"value": "Texture Read/Write が無効（非破壊改変ツールのため有効を推奨）"
+			"value": "Texture Read/Write が有効（CPU側メモリを余分に消費するため、必要な場合を除き無効を推奨）"
 		},
 		{
 			"key": "Health.MipmapStreaming",

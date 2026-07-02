@@ -74,7 +74,7 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 			if (string.IsNullOrEmpty(path)) return;
 			if (!(AssetImporter.GetAtPath(path) is TextureImporter importer)) return;
 
-			if (!importer.isReadable) data.ReadWriteDisabledTextures.Add(tex);
+			if (importer.isReadable) data.ReadWriteEnabledTextures.Add(tex);
 			if (importer.mipmapEnabled && !importer.streamingMipmaps) data.MipmapStreamingDisabledTextures.Add(tex);
 		}
 	}

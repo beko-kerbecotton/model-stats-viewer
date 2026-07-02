@@ -94,7 +94,7 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.dynamics
 			if (receiver.collisionTags == null || receiver.collisionTags.Count == 0) return new List<VRCContactSender>();
 
 			return rootData.Senders.Where(s =>
-				s != null && s.allowSelf &&
+				s != null &&
 				s.collisionTags != null &&
 				s.collisionTags.Intersect(receiver.collisionTags).Any()
 			).ToList();

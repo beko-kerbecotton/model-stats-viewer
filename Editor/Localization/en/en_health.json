@@ -10,7 +10,7 @@
 		},
 		{
 			"key": "Health.TextureReadWrite",
-			"value": "Texture Read/Write Disabled (Enable recommended for non-destructive tools)"
+			"value": "Texture Read/Write Enabled (wastes CPU-side memory; Disable recommended unless a tool needs it)"
 		},
 		{
 			"key": "Health.MipmapStreaming",

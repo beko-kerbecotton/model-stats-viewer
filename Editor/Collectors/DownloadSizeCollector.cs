@@ -18,8 +18,8 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 			if (perf == null) return;
 
 			var data = stats.GetAddonData<DownloadSizeAddonData>();
-			data.DownloadSizeBytes = perf.downloadSizeBytes;
-			data.UncompressedSizeBytes = perf.uncompressedSizeBytes;
+			data.DownloadSizeBytes = perf.downloadSizeBytes ?? 0;
+			data.UncompressedSizeBytes = perf.uncompressedSizeBytes ?? 0;
 			data.HasData = true;
 		}
 	}

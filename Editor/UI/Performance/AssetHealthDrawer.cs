@@ -20,7 +20,7 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.performance
 		{
 			var data = currentStats.GetAddonData<AssetHealthAddonData>();
 
-			int totalIssues = data.ReadWriteDisabledMeshes.Count + data.ReadWriteDisabledTextures.Count
+			int totalIssues = data.ReadWriteDisabledMeshes.Count + data.ReadWriteEnabledTextures.Count
 				+ data.MipmapStreamingDisabledTextures.Count + data.BlendShapeNormalsCalculateMeshes.Count
 				+ data.ObjectsWithMissingScripts.Count + data.RenderersWithMissingMaterialSlots.Count;
 			if (totalIssues == 0) return;
@@ -36,7 +36,7 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.performance
 			using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
 			{
 				DrawGroup(Localization.Get("Health.MeshReadWrite"), data.ReadWriteDisabledMeshes);
-				DrawGroup(Localization.Get("Health.TextureReadWrite"), data.ReadWriteDisabledTextures);
+				DrawGroup(Localization.Get("Health.TextureReadWrite"), data.ReadWriteEnabledTextures);
 				DrawGroup(Localization.Get("Health.MipmapStreaming"), data.MipmapStreamingDisabledTextures);
 				DrawGroup(Localization.Get("Health.BlendShapeNormals"), data.BlendShapeNormalsCalculateMeshes);
 				DrawGroup(Localization.Get("Health.MissingScript"), data.ObjectsWithMissingScripts);
