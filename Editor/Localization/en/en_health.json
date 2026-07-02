@@ -27,6 +27,10 @@
 		{
 			"key": "Health.MissingMaterialSlot",
 			"value": "Renderer has an empty material slot"
+		},
+		{
+			"key": "Health.MissingShader",
+			"value": "Material has a missing/broken shader"
 		}
 	]
 }

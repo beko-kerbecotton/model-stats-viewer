@@ -27,6 +27,10 @@
 		{
 			"key": "Health.MissingMaterialSlot",
 			"value": "Rendererのマテリアルスロットが未設定"
+		},
+		{
+			"key": "Health.MissingShader",
+			"value": "マテリアルのシェーダーが欠落/破損している"
 		}
 	]
 }

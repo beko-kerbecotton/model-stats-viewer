@@ -27,6 +27,9 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 		/// <summary>マテリアルスロットにnull(未設定)が含まれるRenderer</summary>
 		public readonly HashSet<Renderer> RenderersWithMissingMaterialSlots = new HashSet<Renderer>();
 
+		/// <summary>シェーダーが欠落している(null、またはビルトインのエラーシェーダーになっている)マテリアル</summary>
+		public readonly HashSet<Material> MaterialsWithMissingShader = new HashSet<Material>();
+
 		public void Merge(IAddonData other)
 		{
 			if (!(other is AssetHealthAddonData o)) return;
@@ -37,6 +40,7 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 			BlendShapeNormalsCalculateMeshes.UnionWith(o.BlendShapeNormalsCalculateMeshes);
 			ObjectsWithMissingScripts.UnionWith(o.ObjectsWithMissingScripts);
 			RenderersWithMissingMaterialSlots.UnionWith(o.RenderersWithMissingMaterialSlots);
+			MaterialsWithMissingShader.UnionWith(o.MaterialsWithMissingShader);
 		}
 	}
 }

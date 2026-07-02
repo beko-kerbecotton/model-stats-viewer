@@ -19,7 +19,17 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 			CheckMesh(go, data);
 			CheckMissingScript(go, data);
 			CheckMissingMaterialSlot(go, data);
+			foreach (var mat in stats.SharedMaterials) CheckMissingShader(mat, data);
 			foreach (var tex in stats.SharedTextures) CheckTexture(tex, data);
+		}
+
+		private void CheckMissingShader(Material mat, AssetHealthAddonData data)
+		{
+			if (mat == null) return;
+			if (mat.shader == null || mat.shader.name == "Hidden/InternalErrorShader")
+			{
+				data.MaterialsWithMissingShader.Add(mat);
+			}
 		}
 
 		private void CheckMissingScript(GameObject go, AssetHealthAddonData data)
