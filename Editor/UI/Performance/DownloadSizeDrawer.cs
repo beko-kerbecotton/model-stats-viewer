@@ -1,7 +1,6 @@
 using UnityEditor;
 using UnityEngine;
 using net.bekobeko.modelstatsviewer.editor.core;
-using net.bekobeko.modelstatsviewer.editor.collectors;
 using net.bekobeko.modelstatsviewer.editor.localization;
 
 namespace net.bekobeko.modelstatsviewer.editor.ui.performance

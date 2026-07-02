@@ -80,9 +80,13 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 
 					// VRChat公式のPerformance Rank判定も、ビルド前後それぞれ・PC/Quest両基準で計算しておく
 					// (processedAvatarはfinally句で破棄されるため、ここで先に計算を済ませる)
-					diff.preBuildPerfStatsPC = PerformanceRankUtility.Calculate(avatarRoot, false);
+					// PC基準はDownloadSizeCollectorが直前のCalculate呼び出しで既に計算済みのため、あれば再利用する
+					// (avatarRoot/processedAvatarがVRCAvatarDescriptorそのものでない場合は未計算のためnullとなり、フォールバックで計算する)
+					diff.preBuildPerfStatsPC = preStats.GetAddonData<DownloadSizeAddonData>().PcStats
+						?? PerformanceRankUtility.Calculate(avatarRoot, false);
 					diff.preBuildPerfStatsQuest = PerformanceRankUtility.Calculate(avatarRoot, true);
-					diff.postBuildPerfStatsPC = PerformanceRankUtility.Calculate(processedAvatar, false);
+					diff.postBuildPerfStatsPC = postStats.GetAddonData<DownloadSizeAddonData>().PcStats
+						?? PerformanceRankUtility.Calculate(processedAvatar, false);
 					diff.postBuildPerfStatsQuest = PerformanceRankUtility.Calculate(processedAvatar, true);
 
 					Debug.Log($"[ModelStats][NDMF] Diff: V{diff.verticesDelta:+#;-#;0}, T{diff.trianglesDelta:+#;-#;0}, hasChanges={diff.hasChanges}");

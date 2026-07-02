@@ -20,6 +20,7 @@ namespace net.bekobeko.modelstatsviewer.editor.collectors
 			var data = stats.GetAddonData<DownloadSizeAddonData>();
 			data.DownloadSizeBytes = perf.downloadSizeBytes ?? 0;
 			data.UncompressedSizeBytes = perf.uncompressedSizeBytes ?? 0;
+			data.PcStats = perf;
 			data.HasData = true;
 		}
 	}
