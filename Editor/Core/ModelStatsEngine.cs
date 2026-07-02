@@ -86,6 +86,7 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 			TraverseAndCollect(root, cache.NodeMap, false);
 			AggregateAndCalculateVram(root, cache.NodeMap);
 			ApplyFinalModifiers(cache.NodeMap);
+			DetectDuplicateMaterials(cache.NodeMap);
 
 			sw.Stop();
 			cache.CalculationTimeMs = sw.Elapsed.TotalMilliseconds;
@@ -165,6 +166,22 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 				{
 					modifier.ApplyModification(stats);
 				}
+			}
+		}
+
+		/// <summary>
+		/// アバタールートに対してのみ、マージ済みの最終`SharedMaterials`から重複マテリアルインスタンスを検出する。
+		/// アニメーション/Modular Avatar経由の参照も含めた最終集合が必要なため、Collectorではなくマージ完了後のこの段階で行う。
+		/// </summary>
+		private static void DetectDuplicateMaterials(Dictionary<int, NodeStats> map)
+		{
+			foreach (var stats in map.Values)
+			{
+				if (!stats.IsAvatarRoot) continue;
+
+				var data = stats.GetAddonData<DuplicateMaterialAddonData>();
+				data.Groups.Clear();
+				data.Groups.AddRange(MaterialEquivalence.GroupDuplicates(stats.SharedMaterials));
 			}
 		}
 

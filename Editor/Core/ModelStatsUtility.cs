@@ -13,6 +13,41 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 	{
 		private static MethodInfo _getStorageMemorySizeLong;
 
+		public readonly struct ShaderPropertyInfo
+		{
+			public readonly string Name;
+			public readonly ShaderUtil.ShaderPropertyType Type;
+
+			public ShaderPropertyInfo(string name, ShaderUtil.ShaderPropertyType type)
+			{
+				Name = name;
+				Type = type;
+			}
+		}
+
+		private static readonly Dictionary<Shader, ShaderPropertyInfo[]> ShaderPropertyCache =
+			new Dictionary<Shader, ShaderPropertyInfo[]>();
+
+		/// <summary>
+		/// シェーダーのプロパティ一覧(名前・型)を取得します。同じシェーダーに対する2回目以降の呼び出しはキャッシュを返します。
+		/// 複数箇所（テクスチャ抽出、マテリアル同値判定等）で同じ`ShaderUtil`列挙を繰り返さないための共有キャッシュ。
+		/// </summary>
+		public static ShaderPropertyInfo[] GetShaderProperties(Shader shader)
+		{
+			if (shader == null) return Array.Empty<ShaderPropertyInfo>();
+			if (ShaderPropertyCache.TryGetValue(shader, out var cached)) return cached;
+
+			int count = ShaderUtil.GetPropertyCount(shader);
+			var props = new ShaderPropertyInfo[count];
+			for (int i = 0; i < count; i++)
+			{
+				props[i] = new ShaderPropertyInfo(ShaderUtil.GetPropertyName(shader, i), ShaderUtil.GetPropertyType(shader, i));
+			}
+
+			ShaderPropertyCache[shader] = props;
+			return props;
+		}
+
 		/// <summary>
 		/// テクスチャのストレージメモリサイズ(圧縮後)を取得します
 		/// </summary>
@@ -60,22 +95,16 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 		public static List<Texture> GetTexturesFromMaterial(Material mat)
 		{
 			var results = new List<Texture>();
-			if (mat == null) return results;
+			if (mat == null || mat.shader == null) return results;
 
-			var shader = mat.shader;
-			if (shader == null) return results;
-
-			int count = ShaderUtil.GetPropertyCount(shader);
-			for (int i = 0; i < count; i++)
+			foreach (var prop in GetShaderProperties(mat.shader))
 			{
-				if (ShaderUtil.GetPropertyType(shader, i) == ShaderUtil.ShaderPropertyType.TexEnv)
+				if (prop.Type != ShaderUtil.ShaderPropertyType.TexEnv) continue;
+
+				var tex = mat.GetTexture(prop.Name);
+				if (tex != null && !results.Contains(tex))
 				{
-					var propName = ShaderUtil.GetPropertyName(shader, i);
-					var tex = mat.GetTexture(propName);
-					if (tex != null && !results.Contains(tex))
-					{
-						results.Add(tex);
-					}
+					results.Add(tex);
 				}
 			}
 			return results;
@@ -86,22 +115,12 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 		/// </summary>
 		public static string GetTexturePropertyName(Material mat, Texture tex)
 		{
-			if (mat == null || tex == null) return string.Empty;
+			if (mat == null || tex == null || mat.shader == null) return string.Empty;
 
-			var shader = mat.shader;
-			if (shader == null) return string.Empty;
-
-			int count = ShaderUtil.GetPropertyCount(shader);
-			for (int i = 0; i < count; i++)
+			foreach (var prop in GetShaderProperties(mat.shader))
 			{
-				if (ShaderUtil.GetPropertyType(shader, i) == ShaderUtil.ShaderPropertyType.TexEnv)
-				{
-					var propName = ShaderUtil.GetPropertyName(shader, i);
-					if (mat.GetTexture(propName) == tex)
-					{
-						return propName;
-					}
-				}
+				if (prop.Type != ShaderUtil.ShaderPropertyType.TexEnv) continue;
+				if (mat.GetTexture(prop.Name) == tex) return prop.Name;
 			}
 			return string.Empty;
 		}
