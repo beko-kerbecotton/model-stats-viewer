@@ -17,7 +17,12 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 		private static List<IStatModifier> _modifiers;
 
 		private static int _globalVersion;
-		private static RootCache _cache;
+
+		/// <summary>
+		/// アバタールート(シーン階層上の物理ルート)のInstanceIDをキーとした、アバターごとのキャッシュ。
+		/// 複数アバターを行き来しても、それぞれ独立にキャッシュを保持し再計算を避けられる。
+		/// </summary>
+		private static readonly Dictionary<int, RootCache> _caches = new Dictionary<int, RootCache>();
 
 		/// <summary>
 		/// ビルド前後の差分データ（GameObjectのInstanceIDをキーとする）
@@ -39,7 +44,7 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 		/// </summary>
 		public static void ClearCache()
 		{
-			_cache = null;
+			_caches.Clear();
 			_collectors = null;
 			_modifiers = null;
 			_globalVersion = 0;
@@ -48,7 +53,8 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 
 		private static void OnHierarchyChanged()
 		{
-			_cache = null;
+			// どのアバターに影響する変更かを判別するのは難しいため、安全側に倒して全キャッシュを破棄する
+			_caches.Clear();
 		}
 
 		private static void OnSceneOpened(UnityEngine.SceneManagement.Scene scene, OpenSceneMode mode)
@@ -66,11 +72,7 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 
 		public static void Calculate(GameObject root)
 		{
-			if (root == null)
-			{
-				_cache = null;
-				return;
-			}
+			if (root == null) return;
 			Initialize();
 
 			var sw = Stopwatch.StartNew();
@@ -88,26 +90,17 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 			sw.Stop();
 			cache.CalculationTimeMs = sw.Elapsed.TotalMilliseconds;
 
-			_cache = cache;
+			_caches[root.GetInstanceID()] = cache;
 		}
 
 		/// <summary>
-		/// キャッシュが有効であればそれを返し、なければ再計算する
+		/// 指定したルートのキャッシュが有効であればそのまま使い、なければ再計算する。
 		/// UI層からの呼び出しをエンジン層に集約する
 		/// </summary>
 		public static void GetOrCalculate(GameObject root)
 		{
-			if (root == null)
-			{
-				_cache = null;
-				return;
-			}
-			// キャッシュヒット条件: キャッシュが存在し、ルートのInstanceIDが一致すること
-			// (名前の一致で判定すると、別々のアバターが偶然同名の場合に誤って古いキャッシュを使い回してしまう)
-			if (_cache != null && _cache.RootInstanceId == root.GetInstanceID())
-			{
-				return;
-			}
+			if (root == null) return;
+			if (_caches.ContainsKey(root.GetInstanceID())) return;
 			Calculate(root);
 		}
 
@@ -177,19 +170,22 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 
 		public static NodeStats GetCurrentStats(GameObject go)
 		{
-			if (_cache == null || _cache.NodeMap == null) return null;
-			return _cache.NodeMap.TryGetValue(go.GetInstanceID(), out var stats) ? stats : null;
+			if (go == null) return null;
+			var cache = GetCacheForObject(go);
+			if (cache == null) return null;
+			return cache.NodeMap.TryGetValue(go.GetInstanceID(), out var stats) ? stats : null;
 		}
 
 		public static NodeStats FindAvatarRoot(GameObject go)
 		{
 			if (go == null) return null;
-			if (_cache == null || _cache.NodeMap == null) return null;
+			var cache = GetCacheForObject(go);
+			if (cache == null) return null;
 
 			var current = go;
 			while (current != null)
 			{
-				if (_cache.NodeMap.TryGetValue(current.GetInstanceID(), out var stats))
+				if (cache.NodeMap.TryGetValue(current.GetInstanceID(), out var stats))
 				{
 					if (stats.IsAvatarRoot) return stats;
 				}
@@ -200,14 +196,26 @@ namespace net.bekobeko.modelstatsviewer.editor.core
 			return null;
 		}
 
-		public static long GetCacheVersion()
+		/// <summary>
+		/// 指定したGameObjectのシーン階層上のルート(transform.root)に対応するキャッシュを取得する。
+		/// キャッシュはこの値をキーとして保存されているため、Calculate/GetOrCalculate時と同じ基準で引く。
+		/// </summary>
+		private static RootCache GetCacheForObject(GameObject go)
 		{
-			return _cache?.Version ?? 0;
+			var rootId = go.transform.root.gameObject.GetInstanceID();
+			return _caches.TryGetValue(rootId, out var cache) ? cache : null;
 		}
 
-		public static double GetCalculationTimeMs()
+		public static long GetCacheVersion(GameObject root)
 		{
-			return _cache?.CalculationTimeMs ?? 0;
+			if (root == null) return 0;
+			return _caches.TryGetValue(root.GetInstanceID(), out var cache) ? cache.Version : 0;
+		}
+
+		public static double GetCalculationTimeMs(GameObject root)
+		{
+			if (root == null) return 0;
+			return _caches.TryGetValue(root.GetInstanceID(), out var cache) ? cache.CalculationTimeMs : 0;
 		}
 
 		/// <summary>

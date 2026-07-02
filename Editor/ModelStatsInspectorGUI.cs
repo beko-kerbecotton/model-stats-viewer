@@ -12,7 +12,9 @@ namespace net.bekobeko.modelstatsviewer.editor
 	{
 		private static int _lastRootId;
 		private static bool _needsUpdate = true;
-		private static long _lastRenderedVersion = -1;
+
+		/// <summary>アバタールートのInstanceIDごとに、直近描画時のキャッシュVersionを記録する（複数アバター対応）</summary>
+		private static readonly Dictionary<int, long> _lastRenderedVersion = new Dictionary<int, long>();
 
 		private static List<IModelStatsDrawer> _sectionDrawers;
 
@@ -101,16 +103,16 @@ namespace net.bekobeko.modelstatsviewer.editor
 						drawer.OnGUI(target, currentStats, rootStats);
 					}
 
-					DrawSettingsAndDebug();
+					DrawSettingsAndDebug(root);
 				}
 			}
 			EditorGUILayout.EndFoldoutHeaderGroup();
 
 			if (Event.current.type == EventType.Repaint)
-				_lastRenderedVersion = ModelStatsEngine.GetCacheVersion();
+				_lastRenderedVersion[rootId] = ModelStatsEngine.GetCacheVersion(root);
 		}
 
-		private static void DrawSettingsAndDebug()
+		private static void DrawSettingsAndDebug(GameObject root)
 		{
 			EditorGUILayout.Space();
 			bool showDebug = EditorPrefs.GetBool(DebugKey, false);
@@ -139,10 +141,10 @@ namespace net.bekobeko.modelstatsviewer.editor
 			{
 				using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
 				{
-					long version = ModelStatsEngine.GetCacheVersion();
-					bool isNew = version != _lastRenderedVersion;
+					long version = ModelStatsEngine.GetCacheVersion(root);
+					bool isNew = !_lastRenderedVersion.TryGetValue(root.GetInstanceID(), out var lastVersion) || version != lastVersion;
 					var state = isNew ? $"<color=cyan>{Localization.Get("Inspector.Recalculated")}</color>" : $"<color=lime>{Localization.Get("Inspector.Cached")}</color>";
-					var time = isNew ? $"{ModelStatsEngine.GetCalculationTimeMs():F2} ms" : "0.00 ms";
+					var time = isNew ? $"{ModelStatsEngine.GetCalculationTimeMs(root):F2} ms" : "0.00 ms";
 
 					var style = new GUIStyle(EditorStyles.miniLabel) { richText = true };
 					EditorGUILayout.LabelField($"{Localization.Get("Inspector.State")}: {state} (Ver: {version})", style);
