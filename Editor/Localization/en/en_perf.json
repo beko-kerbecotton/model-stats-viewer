@@ -17,6 +17,10 @@
 			"value": "Bones"
 		},
 		{
+			"key": "Perf.BoneTooltip",
+			"value": "Simple sum across renderers (bones shared by multiple renderers are counted more than once). May differ from the official Performance Rank's Bone Count in the NDMF panel, which is deduplicated."
+		},
+		{
 			"key": "Perf.Animator",
 			"value": "Animators"
 		},

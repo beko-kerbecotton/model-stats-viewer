@@ -32,7 +32,7 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.performance
 			{
 				DrawLine(Localization.Get("Perf.SkinnedMesh"), cur.SkinnedMeshCount, root.SkinnedMeshCount);
 				DrawLine(Localization.Get("Perf.Mesh"), cur.MeshCount, root.MeshCount);
-				DrawLine(Localization.Get("Perf.Bone"), cur.BoneCount, root.BoneCount);
+				DrawLine(Localization.Get("Perf.Bone"), cur.BoneCount, root.BoneCount, Localization.Get("Perf.BoneTooltip"));
 				DrawLine(Localization.Get("Perf.Animator"), cur.AnimatorCount, root.AnimatorCount);
 				DrawLine(Localization.Get("Perf.Light"), cur.LightCount, root.LightCount);
 				DrawLine(Localization.Get("Perf.ParticleSystem"), cur.ParticleSystemCount, root.ParticleSystemCount);
@@ -50,9 +50,10 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.performance
 			}
 		}
 
-		private void DrawLine(string label, int cur, int rt)
+		private void DrawLine(string label, int cur, int rt, string tooltip = null)
 		{
-			EditorGUILayout.LabelField(label, $"{cur:N0} / {rt:N0}");
+			var content = tooltip == null ? new GUIContent(label) : new GUIContent(label, tooltip);
+			EditorGUILayout.LabelField(content, new GUIContent($"{cur:N0} / {rt:N0}"));
 		}
 
 		private void DrawFlag(string label, bool cur, bool rt)

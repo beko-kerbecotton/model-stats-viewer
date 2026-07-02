@@ -17,6 +17,10 @@
 			"value": "ボーン数"
 		},
 		{
+			"key": "Perf.BoneTooltip",
+			"value": "Rendererごとの単純合算です（複数のRendererで共有されているボーンは重複してカウントされます）。NDMFパネルの公式Performance Rankにあるボーン数（重複排除済み）とは一致しない場合があります。"
+		},
+		{
 			"key": "Perf.Animator",
 			"value": "Animator数"
 		},
