@@ -4,59 +4,53 @@
 
 ローカライズキーの整合性（`Localization.Get`で参照している全80キーがen/ja両方に存在するか）は機械チェック済みで問題なし。
 
+**2026-07-02 追記**: #1, #2, #3, #6, #7 は対応済み。#4, #5 はユーザー指示により対応不要と判断（現状のまま記録として残す）。
+
 ---
 
 ## 🔴 優先度High
 
-### 1. `DuplicateMaterialDrawer` がGUI再描画のたびにO(N²)の全プロパティ比較を行っている
+### 1. ~~`DuplicateMaterialDrawer` がGUI再描画のたびにO(N²)の全プロパティ比較を行っている~~ → 対応済み
 - [Editor/UI/Material/DuplicateMaterialDrawer.cs](Editor/UI/Material/DuplicateMaterialDrawer.cs)
 - 他の統計は全て「Collectorで1回だけ計算 → Versionでキャッシュ」という設計だが、これだけ例外的に`OnGUI`内で`GroupEquivalentMaterials`を毎回実行している。
 - マテリアル数が多いアバター（liltoon等で数十枚）だと、`AreEquivalent`（シェーダーの全プロパティを`GetColor`/`GetVector`/`GetFloat`/`GetTexture`等で舐める処理）がO(N²)回呼ばれる。IMGUIは再描画がかなり頻繁（マウスオーバー等でも走る）なため、体感できるカクつきになりうる。
-- **対応案**: 他の新機能と同じパターン（`IAddonData` + `IModelStatCollector`）に載せ替える。`DuplicateMaterialAddonData`（`List<List<Material>>` または重複グループのみ保持）を作り、`DuplicateMaterialCollector`でアバタールート時のみ計算（`ParameterUsageCollector`/`DownloadSizeCollector`と同じ「IsAvatarRootでのみ計算」パターンが流用できる。比較対象は`rootStats.SharedMaterials`で十分、選択サブツリーごとに変える必要性は薄い）。Drawer側は計算結果を読むだけにする。
-- 見積: 小〜中（既存パターンの横展開なので実装リスクは低い）。
+- **対応**: `DuplicateMaterialAddonData`（[Editor/Core/DuplicateMaterialAddonData.cs](Editor/Core/DuplicateMaterialAddonData.cs)）を追加し、`ModelStatsEngine.Calculate`の中で`ApplyFinalModifiers`の後に`DetectDuplicateMaterials`を1回だけ実行するようにした（アバタールートのマージ済み`SharedMaterials`が必要なため、`IModelStatCollector`ではなくエンジン側のポスト処理として実装）。Drawerは計算結果を読むだけになった。副作用として、検出範囲が「選択サブツリー」から「アバター全体」に変わった（アニメーション/Modular Avatar経由の参照も含めて検出できるようになり、範囲としてはむしろ改善）。
 
 ---
 
 ## 🟡 優先度Medium
 
-### 2. VRC公式パフォーマンス計算(`AvatarPerformance.CalculatePerformanceStats`)が1回のキャッシュ再計算で複数回走る
+### 2. ~~VRC公式パフォーマンス計算(`AvatarPerformance.CalculatePerformanceStats`)が1回のキャッシュ再計算で複数回走る~~ → (a)を対応済み
 - `DownloadSizeCollector`（[Editor/Collectors/DownloadSizeCollector.cs](Editor/Collectors/DownloadSizeCollector.cs)）は`ModelStatsEngine.Calculate`実行のたびにアバタールートで1回、`PerformanceRankUtility.Calculate`（＝VRC公式の全コンポーネントスキャン）を呼ぶ。
 - `NdmfBuildHelper.ExecuteBuildAndCompare`（[Editor/Core/NdmfBuildHelper.cs](Editor/Core/NdmfBuildHelper.cs)）は内部で`ModelStatsEngine.Calculate(avatarRoot)`と`ModelStatsEngine.Calculate(processedAvatar)`を呼ぶ（＝それぞれの中でDownloadSizeCollector経由のVRC公式計算が1回ずつ走る）のに加えて、PC/Quest×Pre/Postの4回を明示的に追加で呼んでいる。
 - 結果、「Build & Compare」を1回押すと`AvatarPerformance.CalculatePerformanceStats`が最大6回（うち2回はDownloadSizeCollector経由の重複）実行される。ボタン押下時のみなので致命的ではないが、無駄は無駄。
 - 同様に`ParameterUsageCollector`（NDMFの`ParameterInfo.GetParametersForObject`、これも独自にアバター全体を再帰走査する）も、通常のヒエラルキー変更のたびに１回自動で走る。`ModelStatsEngine.OnHierarchyChanged`が全キャッシュを破棄する設計（[06_code_review.md](06_code_review.md)/[08_refactor_review.md](08_refactor_review.md)で意図的に選択した安全側の挙動）と組み合わさると、**アバターを表示しながら編集していると、VRC公式計算とNDMF ParameterInfo計算が階層変更のたびに毎回自動で再実行される**。複雑なアバターでは編集中の体感速度に影響しうる。
-- **対応案（どちらか、または両方）**:
-  - (a) `DownloadSizeCollector`がPC分を計算した結果を`NdmfBuildHelper`が使い回す（Quest分だけ追加計算）ようにして、最低でも重複2回分を削減する。
-  - (b) `DownloadSizeCollector`/`ParameterUsageCollector`を「アバタールート選択時のみ遅延計算する」方式に変更する（現在のFold-outセクションはデフォルトで折りたたまれているため、開いたときに初めて計算する、等）。ただし他のセクションとの一貫性（常に最新値が見える）が崩れるため、要検討。
-  - 最小限の対応として(a)から着手するのが低リスク。
-- 見積: (a)は小、(b)は設計変更を伴うため中〜大。
+- **対応**: (a)を実施。`DownloadSizeAddonData`（[Editor/Core/DownloadSizeAddonData.cs](Editor/Core/DownloadSizeAddonData.cs)、`core`名前空間へ移動）にPC基準の`AvatarPerformanceStats`本体を保持させ、`NdmfBuildHelper`はまずそれを再利用し、無ければ（コンテナがルートの場合など）フォールバックで計算する形にした。1回のBuild & Compareあたりの公式計算呼び出しは6回→4回に削減（Quest分は元々キャッシュがないため据え置き）。
+- (b)（遅延計算化）は一貫性が崩れる懸念があり見送り。必要になれば再検討。
 
-### 3. `MiscPerformanceCollector`のBoneCountは非公式な単純合算で、VRC公式Rankの`boneCount`と一致しない場合がある
+### 3. ~~`MiscPerformanceCollector`のBoneCountは非公式な単純合算で、VRC公式Rankの`boneCount`と一致しない場合がある~~ → 注記を追加して対応済み
 - [Editor/Collectors/MiscPerformanceCollector.cs:22](Editor/Collectors/MiscPerformanceCollector.cs#L22) `data.BoneCount += smr.bones?.Length ?? 0;`
 - 複数のSkinnedMeshRendererが同じボーン（Armature）を共有している場合、単純合算だと同じボーンを複数回カウントする。一方、NDMFパネルに表示するVRC公式のPerformance Rank（[Editor/Core/PerformanceRankUtility.cs](Editor/Core/PerformanceRankUtility.cs)経由）の`boneCount`は重複排除された値になっている可能性が高い。
 - 両方のパネルを見比べたユーザーが「ボーン数が違う」と混乱する可能性がある。
-- **対応案**: 「その他Performance Rank項目」セクションの見出しかツールチップに、「配下集計は簡易値（重複排除なし）。公式ランクはNDMFパネル参照」といった注記を加える。厳密に直すなら`HashSet<Transform>`で重複排除する集計に変更するが、そうすると単純加算パターン（`Merge`で`+=`するだけ）から外れて特別扱いが必要になるため、まずは注記での対応を推奨。
-- 見積: 注記のみなら小。重複排除の実装をするなら中。
+- **対応**: [Editor/UI/Performance/MiscPerformanceDrawer.cs](Editor/UI/Performance/MiscPerformanceDrawer.cs)のBoneCount行にツールチップを追加し、単純合算であること・公式Rankの値とは異なりうることを明記した。重複排除の実装（`HashSet<Transform>`化）は行っていない（`Merge`パターンから外れる特別扱いが必要になるため、必要になれば別途対応）。
 
 ---
 
-## 🟢 優先度Low（既知・許容範囲だが記録しておく）
+## 🟢 優先度Low（対応不要と判断・現状のまま）
 
 ### 4. `RootCache`の複数アバターキャッシュに退避(eviction)ポリシーがない
 - [Editor/Core/ModelStatsEngine.cs](Editor/Core/ModelStatsEngine.cs)の`_caches`は、ヒエラルキー変更が起きない限り増え続ける（１つのUnityセッション内で多数の異なるアバターを見て回った場合）。
-- `OnHierarchyChanged`が全クリアするため実害は出にくいが、理論上は無制限に増える。現時点では実害が見えないため対応不要と判断。将来的にメモリが問題になったら、LRUで直近N件だけ保持する等を検討。
+- `OnHierarchyChanged`が全クリアするため実害は出にくいが、理論上は無制限に増える。**ユーザー指示により対応不要と判断**。将来的にメモリが問題になったら、LRUで直近N件だけ保持する等を検討。
 
 ### 5. `ConstraintCollector.HasConstraintAncestor`は全ノードでO(depth)の祖先探索を行う
 - [Editor/Collectors/ConstraintCollector.cs:71-79](Editor/Collectors/ConstraintCollector.cs#L71-L79)
-- ノード数×階層深さのオーダーになるが、Collector内（＝キャッシュ計算時のみ）の処理であり毎フレームではないため、実務上のアバターサイズでは問題にならない想定。[09_feature_spec_dynamics.md](09_feature_spec_dynamics.md)で最初から許容している設計判断のため対応不要。
+- ノード数×階層深さのオーダーになるが、Collector内（＝キャッシュ計算時のみ）の処理であり毎フレームではないため、実務上のアバターサイズでは問題にならない想定。**ユーザー指示により対応不要と判断**。[09_feature_spec_dynamics.md](09_feature_spec_dynamics.md)で最初から許容している設計判断でもある。
 
-### 6. `AssetHealthCollector`が共有アセットに対して`AssetDatabase`検索を重複して行う
-- [Editor/Collectors/AssetHealthCollector.cs](Editor/Collectors/AssetHealthCollector.cs)
-- 複数ノードが同じテクスチャ/メッシュを共有している場合、`AssetDatabase.GetAssetPath`/`AssetImporter.GetAtPath`がノードの数だけ重複して呼ばれる。`ModelStatsUtility`にあるシェーダープロパティキャッシュ（[06_code_review.md](06_code_review.md) #7で指摘済み、未対応）と同様の性質の無駄。まとめて直すなら、Collector側で「このキャッシュ計算1回の中で既にチェック済みのアセット」を`HashSet<Object>`で憶えておき、2回目以降はスキップする、という軽量な対応で十分。
-- 見積: 小。
+### 6. ~~`AssetHealthCollector`が共有アセットに対して`AssetDatabase`検索を重複して行う~~ → 対応済み
+- [Editor/Collectors/AssetHealthCollector.cs](Editor/Collectors/AssetHealthCollector.cs)にMesh/Textureごとの静的キャッシュ（`MeshHealthCache`/`TextureHealthCache`）を追加し、同じアセットへの`AssetDatabase.GetAssetPath`/`AssetImporter.GetAtPath`呼び出しをアセットあたり1回に削減した。
 
-### 7. （情報共有）`ModelStatsUtility.GetTexturesFromMaterial`のシェーダープロパティ列挙は依然未キャッシュ（[06_code_review.md](06_code_review.md) #7、対応版で継続指摘）
-- 今回の変更で`AssetHealthCollector`・`DuplicateMaterialDrawer`双方が同様に「シェーダーの全プロパティを`ShaderUtil`で舐める」処理を追加しており、この種の処理が複数箇所に増えてきている。`Dictionary<Shader, (string name, ShaderUtil.ShaderPropertyType type)[]>`のようなプロパティキャッシュを`ModelStatsUtility`に用意し、`GetTexturesFromMaterial`・`AssetHealthCollector`・`DuplicateMaterialDrawer`の3箇所で共有すると、上記#1の対応（DuplicateMaterialのCollector化）と同時にまとめて片付けられる。
-- 見積: 中（#1の対応と合わせて実施するのが効率的）。
+### 7. ~~`ModelStatsUtility.GetTexturesFromMaterial`のシェーダープロパティ列挙は依然未キャッシュ~~ → 対応済み（#1と同時実施）
+- `ModelStatsUtility.GetShaderProperties(Shader)`にシェーダーごとのプロパティ一覧キャッシュを追加し、`GetTexturesFromMaterial`・`GetTexturePropertyName`・新設の`MaterialEquivalence`（#1）の3箇所で共有するようにした。
 
 ---
 
@@ -65,15 +59,3 @@
 - `PluginDiscovery`共通化のおかげで、新規Collector/Drawerの追加が「ファイルを置くだけ」で済むようになっている。
 - ローカライズのファイル分割規約（機能ごとに`xx_foo.json`）が徹底されており、キー漏れが機械チェックで0件だった。
 - 複数アバターキャッシュ化（`Dictionary<int, RootCache>`）により、[06_code_review.md](06_code_review.md) #2のバグと[08_refactor_review.md](08_refactor_review.md) #1の設計課題が同時に解消された。
-
----
-
-## 実施順の提案
-1. 🔴 #1 `DuplicateMaterialDrawer`のCollector化（体感パフォーマンスに直結、実装リスク低）
-2. 🟡 #7 シェーダープロパティキャッシュの共通化（#1と同時にやると効率的）
-3. 🟡 #2(a) VRC公式計算の重複呼び出し削減（DownloadSizeCollectorの結果をNdmfBuildHelperで再利用）
-4. 🟡 #3 BoneCountの注記追加（低コストで混乱を防げる）
-5. 🟢 #6 AssetHealthCollectorのアセット重複チェック削減
-6. 🟢 #4, #5 は現状放置で問題なし（記録のみ）
-
-いずれも実装前にこの計画をレビューしてから着手する想定。
