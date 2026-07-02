@@ -29,7 +29,7 @@ UIを表示するクラスがデータやキャッシュの保持、および重
 
 ### ✅ 実装済み
 - Hierarchyの全探索木構造（`NodeStats`）の構築、`VRCAvatarDescriptor` によるアバタールートの動的特定
-- `RootCache` のVersion管理によるキャッシュ機構（キャッシュ命中判定はアバタールートの`InstanceID`基準）
+- `RootCache` のVersion管理によるキャッシュ機構。`Dictionary<int, RootCache>`でアバタールート(シーン階層上の物理ルート)のInstanceIDごとに独立してキャッシュを保持し、複数アバターを行き来しても再計算されない
 - 頂点数・ポリゴン数・VRAM使用量・マテリアル一覧・テクスチャ一覧（使用元へのクロスリファレンス付き）
 - 既知コンポーネント専用の`IModelStatCollector`群（Mesh/Animation/ModularAvatar/PhysBone/Contact/Constraint/その他Performance Rank項目/アセットヘルス/Expression Parameter使用量/ダウンロードサイズ）
 - PhysBone / PhysBoneColliderの集計とコライダーへのジャンプ表示（Material/Textureドロワーを再利用）
@@ -38,12 +38,12 @@ UIを表示するクラスがデータやキャッシュの保持、および重
 - NDMF `ParameterInfo` APIを用いたExpression Parameterのbit使用量表示（Modular Avatar/lilycalInventory等サードパーティの申告値も自動的に含む）
 - NDMFビルド前後の統計比較（`NdmfBuildHelper`）、およびVRChat公式`AvatarPerformance.CalculatePerformanceStats`によるPerformance Rank表示（PC/Quest切替、ビルド前後比較）
 - 軽量なDirtyチェック（構造指紋によるビルド後の変更検知。値のみの変更は非対応）
-- 重複マテリアルインスタンスの検出、アセットのインポート設定警告（Read/Write、Mipmap Streaming、BlendShape Normals、Missing Script、Missing Material Slot）
+- 重複マテリアルインスタンスの検出、アセットのインポート設定警告（Read/Write、Mipmap Streaming、BlendShape Normals、Missing Script、Missing Material Slot、Missing Shader）
 - 日本語/英語のローカライゼーション（機能ごとにファイル分割）
 
 ### 📅 未実装・既知のギャップ
 - 未知コンポーネントに対する汎用リフレクション走査（`GenericReflectionCollector`相当）。現状は既知コンポーネント専用の走査のみ
 - 複数アバター混在時の警告表示、TreeViewによる可視化拡張
-- `RootCache` は依然として単一のグローバルキャッシュ（同時に保持できるのは1アバター分のみ）。複数アバターを行き来する際の再計算コストが残る
+- Expression Menu ↔ Parameter の相互参照表示
 - Expression Menu ↔ Parameter の相互参照表示
 - 「未使用マテリアル/テクスチャ」の検出: 検討の結果、現在のアーキテクチャでは意味のある形で実装できないと判断した（`SharedMaterials`/`SharedTextures` に追加される際は必ず`ResourceInventory`への登録とセットで行われるため、「登録されているが参照ゼロ」というケースがそもそも発生しない。プロジェクトのアセットフォルダ全体をスキャンする「本当に未使用なアセット」の検出は、Hierarchy走査ベースの本ツールの設計とは別軸の機能になるため対象外とした）

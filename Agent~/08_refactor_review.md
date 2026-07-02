@@ -4,11 +4,10 @@
 
 ---
 
-## 1. `RootCache` が1アバター分しか保持できない（未対応・残課題）
-- [Editor/Core/ModelStatsEngine.cs](Editor/Core/ModelStatsEngine.cs) の `_cache` は単一の `RootCache` フィールド（複数形ではない）。選択中のアバタールートが変わるたびに丸ごと再計算される。
-- `06_code_review.md` #2（キャッシュ命中判定が名前比較）とあわせて、`_cache` を `Dictionary<int /*rootInstanceId*/, RootCache>` にし、キーを `GetInstanceID()` にすることを推奨。
-  - 複数アバターを行き来しながら比較する使い方（今回の要望にある「反応するPhysBoneColliderへ飛ぶ」機能で別アバラーのコライダーを参照する場合など）でも再計算コストが減る。
-  - `OnHierarchyChanged`/`OnSceneOpened` での全クリアはそのまま維持でよい（ライフサイクル管理は現状の実装で問題ない）。
+## 1. ~~`RootCache` が1アバター分しか保持できない~~ → 対応済み（2026-07-02）
+- [Editor/Core/ModelStatsEngine.cs](Editor/Core/ModelStatsEngine.cs) の `_cache`（単一の `RootCache` フィールド）を `Dictionary<int, RootCache>`（キー: アバタールートの`GetInstanceID()`）に変更済み。
+- `GetCurrentStats`/`FindAvatarRoot` は `go.transform.root.gameObject` のInstanceIDで対応するキャッシュを引くように変更。`GetCacheVersion`/`GetCalculationTimeMs`は`GameObject root`を引数に取るシグネチャに変更（呼び出し元は`ModelStatsInspectorGUI`の1箇所のみ、`_lastRenderedVersion`もアバタールートごとの`Dictionary<int, long>`に変更して対応）。
+- `OnHierarchyChanged`/`OnSceneOpened` での全クリアはそのまま維持（どのアバターに影響する変更かの判別は行わず、安全側に倒して全キャッシュを破棄する）。
 
 ## 2. ~~リフレクションによる「プラグイン探索」が3箇所でほぼ同じコードになっている~~ → 対応済み（2026-07-02）
 - [Editor/Core/PluginDiscovery.cs](Editor/Core/PluginDiscovery.cs) に `FindTypes<T>()`/`FindAndCreate<T>()` を切り出し、`ModelStatsEngine`/`ResourceDrawerRegistry`/`ModelStatsInspectorGUI` の3箇所から利用する形に統一済み。挙動は変えていない。

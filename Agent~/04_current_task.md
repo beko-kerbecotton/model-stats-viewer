@@ -34,13 +34,14 @@
 | 29 | 設計ドキュメント（01/02/05）を現在の実装状況に合わせて更新（未実装の✅表記の見直し。[06_code_review.md](06_code_review.md) #3） | 2026-07-02 |
 | 30 | プラグイン探索（リフレクション）の共通ヘルパー化（[08_refactor_review.md](08_refactor_review.md) #2） | 2026-07-02 |
 | 14 | Dirtyチェック（軽量版: 構造指紋によるビルド後の変更検知。値のみの変更は未検知） | 2026-07-02 |
+| 31 | `RootCache`の複数アバター同時キャッシュ対応（`Dictionary<int, RootCache>`化。[08_refactor_review.md](08_refactor_review.md) #1） | 2026-07-02 |
+| 33 | Missing Shader（マテリアルのシェーダー欠落/破損）の検出 | 2026-07-02 |
 
 ### 📅 未着手
 
 | # | タスク | 優先度 |
 |---|--------|--------|
 | 26 | Expression Menu ↔ Parameter 相互参照表示（[10_feature_suggestions.md](10_feature_suggestions.md) #6） | 低 |
-| 31 | `RootCache`の複数アバター同時キャッシュ対応（[08_refactor_review.md](08_refactor_review.md) #1） | 低 |
 | 32 | 未知コンポーネント向け汎用リフレクション走査（`GenericReflectionCollector`相当。[02_Archtecture.md](02_Archtecture.md) 参照） | 低 |
 
 ### ❌ 削除されたタスク
