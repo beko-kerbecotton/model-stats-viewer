@@ -61,3 +61,6 @@ Claude.md.meta
 .env
 .env.production
 
+# testdata
+ModelStats/
+ModelStats.meta
