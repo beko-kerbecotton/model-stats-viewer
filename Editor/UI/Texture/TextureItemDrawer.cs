@@ -11,8 +11,6 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.texture
 	public class TextureItemDrawer : IResourceDrawer
 	{
 		private const int PreviewSize = 64;
-		private static readonly int[] SizeValues = { 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192 };
-		private static readonly string[] SizeLabels = { "32", "64", "128", "256", "512", "1024", "2048", "4096", "8192" };
 
 		public void DrawItem(Object obj, NodeStats currentStats, NodeStats rootStats)
 		{
@@ -21,7 +19,6 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.texture
 
 			string path = AssetDatabase.GetAssetPath(tex);
 			var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-			bool isEditable = importer != null && AssetDatabase.IsOpenForEdit(path);
 
 			using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
 			{
@@ -50,11 +47,11 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.texture
 							GUILayout.Label(vramStr, EditorStyles.boldLabel);
 						}
 
-						if (isEditable)
+						if (importer != null)
 						{
-							DrawImportSettings(importer);
+							DrawImportSettingsReadOnly(importer);
 						}
-						else if (importer == null)
+						else
 						{
 							GUILayout.Label("(Built-in or non-editable texture)", EditorStyles.miniLabel);
 						}
@@ -66,30 +63,10 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.texture
 			}
 		}
 
-		private void DrawImportSettings(TextureImporter importer)
+		private void DrawImportSettingsReadOnly(TextureImporter importer)
 		{
-			Undo.RecordObject(importer, "Change Texture Import Settings");
-			EditorGUI.BeginChangeCheck();
-
-			using (new EditorGUILayout.HorizontalScope())
-			{
-				EditorGUILayout.PrefixLabel(Localization.Get("Texture.MaxSize"), EditorStyles.miniLabel);
-				GUILayout.FlexibleSpace();
-				importer.maxTextureSize = EditorGUILayout.IntPopup(importer.maxTextureSize, SizeLabels, SizeValues, GUILayout.Width(100));
-			}
-
-			using (new EditorGUILayout.HorizontalScope())
-			{
-				EditorGUILayout.PrefixLabel(Localization.Get("Texture.Compression"), EditorStyles.miniLabel);
-				GUILayout.FlexibleSpace();
-				importer.textureCompression = (TextureImporterCompression)EditorGUILayout.EnumPopup(importer.textureCompression, GUILayout.Width(100));
-			}
-
-			if (EditorGUI.EndChangeCheck())
-			{
-				EditorUtility.SetDirty(importer);
-				importer.SaveAndReimport();
-			}
+			EditorGUILayout.LabelField(Localization.Get("Texture.MaxSize"), importer.maxTextureSize.ToString(), EditorStyles.miniLabel);
+			EditorGUILayout.LabelField(Localization.Get("Texture.Compression"), importer.textureCompression.ToString(), EditorStyles.miniLabel);
 		}
 
 		private void DrawPreview(Texture tex)
