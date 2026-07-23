@@ -1,7 +1,7 @@
 {
 	"name": "net.bekobeko.modelstatsviewer",
 	"displayName": "Model Stats Viewer",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"unity": "2022.3",
 	"description": "Displays model statistics, such as polygon and material counts.",
 	"author": {
