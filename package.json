@@ -1,11 +1,18 @@
 {
-	"name" : "net.bekobeko.modelstatsviewer",
+	"name": "net.bekobeko.modelstatsviewer",
 	"displayName": "Model Stats Viewer",
 	"version": "0.1.0",
-	"unity" : "2022.3",
-	"dependencies": {
-		"com.vrchat.base" : "^3.10.3",
-		"com.vrchat.avatars" : "^3.10.3",
-		"nadena.dev.ndmf" : "^1.0.0"
+	"unity": "2022.3",
+	"description": "Displays model statistics, such as polygon and material counts.",
+	"author": {
+		"name": "beko"
+	},
+	"license": "MIT",
+	"changelogUrl": "https://github.com/beko-kerbecotton/model-stats-viewer/blob/main/CHANGELOG.md",
+	"licensesUrl": "https://github.com/beko-kerbecotton/model-stats-viewer/blob/main/LICENSE.md",
+	"vpmDependencies": {
+		"com.vrchat.base": "3.10.3",
+		"com.vrchat.avatars": "3.10.3",
+		"nadena.dev.ndmf": "1.0.0"
 	}
 }
