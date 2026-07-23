@@ -12,6 +12,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.performance
 	public class MiscPerformanceDrawer : IModelStatsDrawer
 	{
 		public int Priority => 30;
+		public string SectionId => "MiscPerformance";
+		public string SectionNameKey => "Prefs.Section.MiscPerformance";
 
 		private const string FoldKey = "msv_perf_fold";
 

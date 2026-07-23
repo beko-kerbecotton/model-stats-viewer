@@ -8,6 +8,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui
 	public class MainStatsDrawer : IModelStatsDrawer
 	{
 		public int Priority => 0;
+		public string SectionId => "MainStats";
+		public string SectionNameKey => "Prefs.Section.MainStats";
 
 		public void OnGUI(GameObject target, NodeStats currentStats, NodeStats rootStats)
 		{

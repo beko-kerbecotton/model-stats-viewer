@@ -19,7 +19,6 @@ namespace net.bekobeko.modelstatsviewer.editor
 		private static List<IModelStatsDrawer> _sectionDrawers;
 
 		private const string FoldoutKey = "net.bekobeko.modelstats.isfolded";
-		private const string DebugKey = "net.bekobeko.modelstats.showdebug";
 		private const string LangKey = "net.bekobeko.modelstats.language";
 
 		static ModelStatsInspectorGUI()
@@ -100,6 +99,7 @@ namespace net.bekobeko.modelstatsviewer.editor
 
 					foreach (var drawer in _sectionDrawers)
 					{
+						if (!ModelStatsPreferences.IsSectionVisible(drawer)) continue;
 						drawer.OnGUI(target, currentStats, rootStats);
 					}
 
@@ -115,14 +115,10 @@ namespace net.bekobeko.modelstatsviewer.editor
 		private static void DrawSettingsAndDebug(GameObject root)
 		{
 			EditorGUILayout.Space();
-			bool showDebug = EditorPrefs.GetBool(DebugKey, false);
 			string lang = EditorPrefs.GetString(LangKey, "ja");
 
 			using (new EditorGUILayout.HorizontalScope())
 			{
-				bool nextShowDebug = EditorGUILayout.ToggleLeft(Localization.Get("Inspector.ShowDebug"), showDebug, EditorStyles.miniLabel, GUILayout.Width(120));
-				if (nextShowDebug != showDebug) EditorPrefs.SetBool(DebugKey, nextShowDebug);
-
 				GUILayout.FlexibleSpace();
 
 				string[] langOptions = { "日本語", "English" };
@@ -137,7 +133,7 @@ namespace net.bekobeko.modelstatsviewer.editor
 				}
 			}
 
-			if (showDebug)
+			if (ModelStatsPreferences.DeveloperMode)
 			{
 				using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
 				{

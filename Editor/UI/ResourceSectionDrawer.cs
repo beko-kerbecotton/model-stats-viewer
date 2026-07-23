@@ -12,6 +12,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui
 	public abstract class ResourceSectionDrawer<T> : IModelStatsDrawer where T : Object
 	{
 		public abstract int Priority { get; }
+		public abstract string SectionId { get; }
+		public abstract string SectionNameKey { get; }
 		protected abstract string PrefsKey { get; }
 		protected abstract string LabelKey { get; }
 		protected abstract IResourceDrawer ItemDrawer { get; }

@@ -15,6 +15,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.dynamics
 	public class PhysBoneDrawer : IModelStatsDrawer
 	{
 		public int Priority => 50;
+		public string SectionId => "PhysBone";
+		public string SectionNameKey => "Prefs.Section.PhysBone";
 
 		private const string FoldKey = "msv_physbone_fold";
 		private static readonly MaterialItemDrawer MaterialDrawer = new MaterialItemDrawer();

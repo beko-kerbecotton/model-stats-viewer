@@ -12,6 +12,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.material
 	public class DuplicateMaterialDrawer : IModelStatsDrawer
 	{
 		public int Priority => 11;
+		public string SectionId => "DuplicateMaterial";
+		public string SectionNameKey => "Prefs.Section.DuplicateMaterial";
 
 		private const string FoldKey = "msv_dup_mat_fold";
 

@@ -7,6 +7,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.texture
 	public class TextureSectionDrawer : ResourceSectionDrawer<Texture>
 	{
 		public override int Priority => 20;
+		public override string SectionId => "Texture";
+		public override string SectionNameKey => "Prefs.Section.Texture";
 		protected override string PrefsKey => "msv_tex_fold";
 		protected override string LabelKey => "Texture.TextureList";
 		protected override IResourceDrawer ItemDrawer { get; } = new TextureItemDrawer();

@@ -11,6 +11,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.ndmf
 	public class BuildDiffDrawer : IModelStatsDrawer
 	{
 		public int Priority => 1000;
+		public string SectionId => "BuildDiff";
+		public string SectionNameKey => "Prefs.Section.BuildDiff";
 
 		private const string BuildFoldKey = "net.bekobeko.modelstats.buildfolded";
 		private const string PlatformKey = "net.bekobeko.modelstats.rankplatform";

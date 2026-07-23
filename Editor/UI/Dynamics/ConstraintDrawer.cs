@@ -12,6 +12,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.dynamics
 	public class ConstraintDrawer : IModelStatsDrawer
 	{
 		public int Priority => 60;
+		public string SectionId => "Constraint";
+		public string SectionNameKey => "Prefs.Section.Constraint";
 
 		private const string FoldKey = "msv_constraint_fold";
 

@@ -14,6 +14,16 @@ namespace net.bekobeko.modelstatsviewer.editor.ui
 		int Priority { get; }
 
 		/// <summary>
+		/// Preferencesでの表示ON/OFF管理・EditorPrefsキーに使う一意なセクションID
+		/// </summary>
+		string SectionId { get; }
+
+		/// <summary>
+		/// Preferences画面に表示するセクション名のローカライズキー
+		/// </summary>
+		string SectionNameKey { get; }
+
+		/// <summary>
 		/// 描画処理
 		/// </summary>
 		void OnGUI(GameObject target, NodeStats currentStats, NodeStats rootStats);

@@ -13,6 +13,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.performance
 	public class AssetHealthDrawer : IModelStatsDrawer
 	{
 		public int Priority => 40;
+		public string SectionId => "AssetHealth";
+		public string SectionNameKey => "Prefs.Section.AssetHealth";
 
 		private const string FoldKey = "msv_health_fold";
 

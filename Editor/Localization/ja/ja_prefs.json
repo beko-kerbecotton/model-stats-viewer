@@ -1,0 +1,64 @@
+{
+	"items": [
+		{
+			"key": "Prefs.DeveloperMode",
+			"value": "開発者モード（キャッシュ・ビルドのデバッグ情報を表示）"
+		},
+		{
+			"key": "Prefs.SectionsHeader",
+			"value": "表示するセクション"
+		},
+		{
+			"key": "Prefs.SectionsHelp",
+			"value": "インスペクターに表示するセクションを選択します。"
+		},
+		{
+			"key": "Prefs.Section.MainStats",
+			"value": "基本統計"
+		},
+		{
+			"key": "Prefs.Section.Material",
+			"value": "マテリアル"
+		},
+		{
+			"key": "Prefs.Section.DuplicateMaterial",
+			"value": "重複マテリアル"
+		},
+		{
+			"key": "Prefs.Section.Texture",
+			"value": "テクスチャ"
+		},
+		{
+			"key": "Prefs.Section.MiscPerformance",
+			"value": "その他パフォーマンス"
+		},
+		{
+			"key": "Prefs.Section.AssetHealth",
+			"value": "アセットの健全性"
+		},
+		{
+			"key": "Prefs.Section.PhysBone",
+			"value": "PhysBone"
+		},
+		{
+			"key": "Prefs.Section.Contact",
+			"value": "Contact"
+		},
+		{
+			"key": "Prefs.Section.Constraint",
+			"value": "Constraint"
+		},
+		{
+			"key": "Prefs.Section.ParameterUsage",
+			"value": "Expression Parameters"
+		},
+		{
+			"key": "Prefs.Section.DownloadSize",
+			"value": "ダウンロードサイズ"
+		},
+		{
+			"key": "Prefs.Section.BuildDiff",
+			"value": "NDMF Build & Compare"
+		}
+	]
+}

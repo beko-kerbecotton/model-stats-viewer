@@ -9,10 +9,6 @@
 			"value": "EditorOnly: Excluded from totals."
 		},
 		{
-			"key": "Inspector.ShowDebug",
-			"value": "Debug Info"
-		},
-		{
 			"key": "Inspector.State",
 			"value": "Status"
 		},

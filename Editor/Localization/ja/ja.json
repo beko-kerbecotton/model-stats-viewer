@@ -9,10 +9,6 @@
 			"value": "EditorOnly: 合計には含まれません。"
 		},
 		{
-			"key": "Inspector.ShowDebug",
-			"value": "デバッグ情報"
-		},
-		{
 			"key": "Inspector.State",
 			"value": "状態"
 		},

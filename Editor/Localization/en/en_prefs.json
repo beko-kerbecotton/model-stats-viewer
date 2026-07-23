@@ -1,0 +1,64 @@
+{
+	"items": [
+		{
+			"key": "Prefs.DeveloperMode",
+			"value": "Developer Mode (show cache/build debug info)"
+		},
+		{
+			"key": "Prefs.SectionsHeader",
+			"value": "Visible Sections"
+		},
+		{
+			"key": "Prefs.SectionsHelp",
+			"value": "Choose which sections are shown in the inspector."
+		},
+		{
+			"key": "Prefs.Section.MainStats",
+			"value": "Main Stats"
+		},
+		{
+			"key": "Prefs.Section.Material",
+			"value": "Materials"
+		},
+		{
+			"key": "Prefs.Section.DuplicateMaterial",
+			"value": "Duplicate Materials"
+		},
+		{
+			"key": "Prefs.Section.Texture",
+			"value": "Textures"
+		},
+		{
+			"key": "Prefs.Section.MiscPerformance",
+			"value": "Misc Performance"
+		},
+		{
+			"key": "Prefs.Section.AssetHealth",
+			"value": "Asset Health"
+		},
+		{
+			"key": "Prefs.Section.PhysBone",
+			"value": "PhysBone"
+		},
+		{
+			"key": "Prefs.Section.Contact",
+			"value": "Contact"
+		},
+		{
+			"key": "Prefs.Section.Constraint",
+			"value": "Constraint"
+		},
+		{
+			"key": "Prefs.Section.ParameterUsage",
+			"value": "Expression Parameters"
+		},
+		{
+			"key": "Prefs.Section.DownloadSize",
+			"value": "Download Size"
+		},
+		{
+			"key": "Prefs.Section.BuildDiff",
+			"value": "NDMF Build & Compare"
+		}
+	]
+}

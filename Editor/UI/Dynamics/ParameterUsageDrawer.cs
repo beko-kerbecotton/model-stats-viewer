@@ -15,6 +15,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.dynamics
 	public class ParameterUsageDrawer : IModelStatsDrawer
 	{
 		public int Priority => 5;
+		public string SectionId => "ParameterUsage";
+		public string SectionNameKey => "Prefs.Section.ParameterUsage";
 
 		private const string FoldKey = "msv_param_fold";
 		private const int BitBudget = 256;

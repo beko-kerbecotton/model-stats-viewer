@@ -11,6 +11,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.performance
 	public class DownloadSizeDrawer : IModelStatsDrawer
 	{
 		public int Priority => 3;
+		public string SectionId => "DownloadSize";
+		public string SectionNameKey => "Prefs.Section.DownloadSize";
 
 		public void OnGUI(GameObject target, NodeStats currentStats, NodeStats rootStats)
 		{

@@ -15,6 +15,8 @@ namespace net.bekobeko.modelstatsviewer.editor.ui.dynamics
 	public class ContactDrawer : IModelStatsDrawer
 	{
 		public int Priority => 55;
+		public string SectionId => "Contact";
+		public string SectionNameKey => "Prefs.Section.Contact";
 
 		private const string FoldKey = "msv_contact_fold";
 
