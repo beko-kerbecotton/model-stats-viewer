@@ -11,8 +11,8 @@
 	"changelogUrl": "https://github.com/beko-kerbecotton/model-stats-viewer/blob/main/CHANGELOG.md",
 	"licensesUrl": "https://github.com/beko-kerbecotton/model-stats-viewer/blob/main/LICENSE.md",
 	"vpmDependencies": {
-		"com.vrchat.base": "3.10.3",
-		"com.vrchat.avatars": "3.10.3",
-		"nadena.dev.ndmf": "1.0.0"
+		"com.vrchat.base": ">=3.10.3",
+		"com.vrchat.avatars": ">=3.10.3",
+		"nadena.dev.ndmf": ">=1.0.0"
 	}
 }
